@@ -126,6 +126,7 @@ const messages: ServerMessage[] = [
       },
     ],
     ranked: null,
+    personalBests: {},
   },
   // A ranked Duel: what it did to each Player's Standing, a Master and a Player still Unranked.
   {
@@ -141,6 +142,10 @@ const messages: ServerMessage[] = [
       },
       { lpDelta: 0, rankChange: "none", rank: null, placement: { played: 2, total: 5 } },
     ],
+    personalBests: {
+      wpm: { previous: 98.4, current: 104.2 },
+      accuracy: { previous: 96.5, current: 98.75 },
+    },
   },
   {
     type: "end",
@@ -160,6 +165,7 @@ const messages: ServerMessage[] = [
         placement: { played: 5, total: 5 },
       },
     ],
+    personalBests: { points: { previous: 640, current: 702 } },
   },
 ];
 
@@ -205,6 +211,7 @@ test("a frame of an unknown type, or missing what its type requires, is not a me
     outcomes: ["win", "loss"],
     rounds: [],
     ranked: [rankedEnd, rankedEnd],
+    personalBests: {},
   };
   // Each is a message as long as nothing is taken from it.
   expect(parseServerMessage(JSON.stringify(state))).not.toBeNull();
@@ -311,6 +318,9 @@ test("a frame of an unknown type, or missing what its type requires, is not a me
     { ...end, ranked: [rankedEnd, { ...rankedEnd, rank: { tier: "gold", lp: 0 } }] },
     { ...end, ranked: [rankedEnd, { ...rankedEnd, rank: { tier: "master" } }] },
     { ...end, ranked: [rankedEnd, { ...rankedEnd, placement: { played: 5 } }] },
+    { ...end, personalBests: undefined },
+    { ...end, personalBests: { wpm: { previous: 98.4 } } },
+    { ...end, personalBests: { points: { previous: "many", current: 702 } } },
     // The shape the end had when a Duel was a single Game each.
     { type: "end", results: bothResults, outcomes: ["win", "loss"] },
   ];
