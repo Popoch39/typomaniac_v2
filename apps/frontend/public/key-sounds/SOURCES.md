@@ -12,6 +12,7 @@ Loudness: each family's gain is set so its press RMS over the first 50 ms equals
 the same gain is applied to that family's release, so each family keeps its natural press/release ratio.
 
 ## Blue (clicky)
+
 - Source: https://freesound.org/people/EricsSoundschmiede/sounds/382057/ - "Mechanical Keyboard 'Cherry Blue Switches'"
 - Author: EricsSoundschmiede (2017-02-26). Description: "a Cherry Keyboard with Blue Switches". 24-bit 44.1 kHz stereo WAV original.
 - Licence: CC0 1.0 (licence block + link to creativecommons.org/publicdomain/zero/1.0/ on the page).
@@ -22,6 +23,7 @@ the same gain is applied to that family's release, so each family keeps its natu
 - Other CC0 Blue candidates checked: simeonradivoev 638035 (phone lapel mic), piotrkier 583926, jameslovescode 400699, rhinenux 631609.
 
 ## Brown (tactile) - loudness reference
+
 - Source press: https://freesound.org/people/Foxfire-/sounds/570754/ - "Keyboard - Press down"
 - Source release: https://freesound.org/people/Foxfire-/sounds/570755/ - "Keyboard - Key release"
 - Author: Foxfire- (2021-05-10). Description: "A clear tap of a single key ... I do not release the key" / "A soft release of a key ... Mechanical switch, Cherry MX Browns."
@@ -34,6 +36,7 @@ the same gain is applied to that family's release, so each family keeps its natu
   Rejected: bangcorrupt 833612 (CC0 badge but description says "free for non-commercial use" - conflicting).
 
 ## Red (linear)
+
 - Source: https://freesound.org/people/handygaber/sounds/499773/ - "Keyboard clicking typing Cherry Red Mechanical"
 - Author: handygaber (2019-12-23). Description: "Typing on a mechanical keyboard with Cherry Red switches. Corsair K95. High Quality RAW recording 24bit 96KHz".
 - Licence: CC0 1.0.
@@ -44,6 +47,7 @@ the same gain is applied to that family's release, so each family keeps its natu
 - Other CC0 Red candidates: IRF1010N 583085 (Gateron Red), SamsterBirdies 489422 (Gateron Red), 7empest 866643.
 
 ## Thock (deep, lubed)
+
 - No CC0 recording explicitly labelled "thock" with a foam-modded board was found (the only CC0 "Thock" hit,
   dr19 703351, is a pumpkin being tapped - rejected).
 - Used instead: https://freesound.org/people/Reina0613/sounds/709460/ - "Mechanical keyboard typing sounds"
