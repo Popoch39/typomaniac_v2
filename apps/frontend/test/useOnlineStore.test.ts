@@ -1,7 +1,4 @@
 import { afterAll, afterEach, expect, test } from "bun:test";
-import { useOnlineStore } from "../src/features/online/store/useOnlineStore.ts";
-
-const store = useOnlineStore;
 
 // While `refusing`, the server answers every opening with an error, as one that is down would.
 let refusing = false;
@@ -31,6 +28,16 @@ const server = Bun.serve({
 });
 const url = `ws://localhost:${server.port}`;
 afterAll(() => server.stop(true));
+
+// The store reaches the API client, which reads the page's host as it loads: the page is given one
+// unless a test file run before this one did, so that this file does not depend on the order.
+if (typeof window === "undefined")
+  Object.defineProperty(globalThis, "window", {
+    value: { location: new URL(`http://localhost:${server.port}/`) },
+    configurable: true,
+  });
+const { useOnlineStore } = await import("../src/features/online/store/useOnlineStore.ts");
+const store = useOnlineStore;
 afterEach(() => {
   store.getState().follow(null, url);
   refusing = false;
