@@ -1,4 +1,5 @@
 import {
+  type BeatenPersonalBests,
   type BrowserHints,
   type ClientMessage,
   DUEL_GAME_CONFIG,
@@ -9,7 +10,9 @@ import {
   getAverageMultiplier,
   getDuelOutcomes,
   getOutcome,
+  getPoints,
   type Outcome,
+  opponentSeat,
   type Participant,
   type RankedEnd,
   type Seat,
@@ -27,7 +30,7 @@ import {
   type GameStatus,
   getResult,
 } from "@repo/typing-engine";
-import { eq } from "drizzle-orm";
+import { and, eq, lt, or, sql } from "drizzle-orm";
 import {
   type Db,
   type Transaction,
@@ -116,6 +119,20 @@ export type Duel = {
 };
 
 export type DuelEnd = Extract<ServerMessage, { type: "end" }>;
+
+/**
+ * The end of a Duel as it is kept for both Participants, with the Personal bests each beat, indexed
+ * by seat: never sent whole, since a Participant is told only their own.
+ */
+export type RecordedEnd = Omit<DuelEnd, "personalBests"> & {
+  readonly personalBests: readonly [BeatenPersonalBests, BeatenPersonalBests];
+};
+
+/** The end of a Duel as the Participant on `seat` is told it. */
+export const endFor = ({ personalBests, ...end }: RecordedEnd, seat: Seat): DuelEnd => ({
+  ...end,
+  personalBests: personalBests[seat],
+});
 
 const SEATS: readonly Seat[] = [0, 1];
 
@@ -692,7 +709,7 @@ end
 export const recordEnd = async (
   redis: Redis,
   duelId: string,
-  end: DuelEnd,
+  end: RecordedEnd,
   playerIds: readonly (string | null)[],
 ) => {
   const players = playerIds.filter((playerId) => playerId !== null);
@@ -783,6 +800,83 @@ const readRankedEnds = async (tx: Transaction, duelId: string) => {
   const [first, second] = ends;
   if (!first || !second) throw new Error(`Duel ${duelId} was saved without both participants`);
   return [first, second] as const;
+};
+
+/** What a Personal best is judged on in a saved Game. */
+type SavedMeasures = {
+  readonly wpm: number;
+  readonly accuracy: number;
+  readonly multiplier: number;
+};
+
+const PERSONAL_BEST_MEASURES = ["wpm", "points", "accuracy"] as const;
+
+// A Game's Result is saved as a JSON string inside the jsonb column, unwrapped before it is read.
+const savedMeasure = (name: "wpm" | "accuracy") =>
+  sql<number>`((${duelGame.result} #>> '{}')::jsonb ->> ${name})::float8`.mapWith(Number);
+
+const measureOf = (game: SavedMeasures, measure: (typeof PERSONAL_BEST_MEASURES)[number]) =>
+  measure === "points" ? getPoints(game) : game[measure];
+
+// A measure is beaten only against a previous value: a Player's first Duel beats nothing.
+const beatenPersonalBests = (
+  before: readonly SavedMeasures[],
+  during: readonly SavedMeasures[],
+): BeatenPersonalBests => {
+  const bestOf = (
+    games: readonly SavedMeasures[],
+    measure: (typeof PERSONAL_BEST_MEASURES)[number],
+  ) => (games.length === 0 ? null : Math.max(...games.map((game) => measureOf(game, measure))));
+  return Object.fromEntries(
+    PERSONAL_BEST_MEASURES.flatMap((measure) => {
+      const previous = bestOf(before, measure);
+      const current = bestOf(during, measure);
+      return previous !== null && current !== null && current > previous
+        ? [[measure, { previous, current }]]
+        : [];
+    }),
+  );
+};
+
+// Read back from what was saved, so that a finalisation retried after its save tells each Player
+// what the first one would have. Only the Duels that ended before this one make the Personal best
+// it is compared with, so that a later Duel never changes what this one beat.
+const readBeatenPersonalBests = async (db: Db, duelId: string) => {
+  const [saved] = await db.select({ endedAt: duel.endedAt }).from(duel).where(eq(duel.id, duelId));
+  if (!saved) throw new Error(`Duel ${duelId} is not saved`);
+  const participants = await db
+    .select({ seat: duelParticipant.seat, playerId: duelParticipant.playerId })
+    .from(duelParticipant)
+    .where(eq(duelParticipant.duelId, duelId));
+  const readFor = async (seat: Seat) => {
+    const playerId = participants.find((participant) => participant.seat === seat)?.playerId;
+    // A Guest keeps nothing.
+    if (!playerId) return {};
+    const games = await db
+      .select({
+        duelId: duelGame.duelId,
+        wpm: savedMeasure("wpm"),
+        accuracy: savedMeasure("accuracy"),
+        multiplier: duelGame.multiplier,
+      })
+      .from(duelGame)
+      .innerJoin(
+        duelParticipant,
+        and(eq(duelParticipant.duelId, duelGame.duelId), eq(duelParticipant.seat, duelGame.seat)),
+      )
+      .innerJoin(duel, eq(duel.id, duelGame.duelId))
+      .where(
+        and(
+          eq(duelParticipant.playerId, playerId),
+          or(eq(duel.id, duelId), lt(duel.endedAt, saved.endedAt)),
+        ),
+      );
+    return beatenPersonalBests(
+      games.filter((game) => game.duelId !== duelId),
+      games.filter((game) => game.duelId === duelId),
+    );
+  };
+  return [await readFor(0), await readFor(1)] as const;
 };
 
 /** Records a Violation refused in a ranked Duel, at the instant it is recorded. */
@@ -931,7 +1025,7 @@ const finaliseDuel = async (
     if (outcomes === null) throw new Error(`Duel ${duelId} is not decided`);
     const { kind, playerIds } = duel;
     const ranked = await saveDuel(db, duelId, { kind, playerIds, outcomes, rounds });
-    const end = {
+    const end: RecordedEnd = {
       type: "end",
       outcomes,
       ranked,
@@ -940,9 +1034,11 @@ const finaliseDuel = async (
         multipliers,
         outcomes: roundOutcomes,
       })),
-    } as const;
+      personalBests: await readBeatenPersonalBests(db, duelId),
+    };
     await recordEnd(redis, duelId, end, playerIds);
-    await relay.publish(duelId, null, end);
+    // Published as from the Opponent's seat, so that each end reaches only the seat it was made for.
+    for (const seat of SEATS) await relay.publish(duelId, opponentSeat(seat), endFor(end, seat));
     await announceDuelPlayers(
       redis,
       playerIds.filter((playerId) => playerId !== null),

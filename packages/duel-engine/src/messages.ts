@@ -48,6 +48,16 @@ export type RankedEnd = {
   readonly placement: { readonly played: number; readonly total: number };
 };
 
+/** A Personal best beaten in a Duel: as it stood before the Duel, and the best the Duel reached. */
+export type BeatenPersonalBest = { readonly previous: number; readonly current: number };
+
+/** The Personal bests a Player beat in a Duel, by measure; a measure not beaten is left out. */
+export type BeatenPersonalBests = {
+  readonly wpm?: BeatenPersonalBest;
+  readonly points?: BeatenPersonalBest;
+  readonly accuracy?: BeatenPersonalBest;
+};
+
 /**
  * What the browser tells of how one Game was typed, cheap to read and as cheap to forge: a hint
  * that weighs in the Suspicion, never proof (ADR 0014).
@@ -117,10 +127,12 @@ export type ServerMessage =
   /**
    * Ends the Duel with its Outcomes, indexed by seat, and every Round played. `ranked` is what a
    * ranked Duel did to each Player's Standing, indexed by seat; `null` for a Custom Duel.
+   * `personalBests` are the ones the receiving Participant beat, theirs alone; none for a Guest.
    */
   | {
       readonly type: "end";
       readonly outcomes: RoundOutcomes;
       readonly rounds: readonly FinishedRound[];
       readonly ranked: readonly [RankedEnd, RankedEnd] | null;
+      readonly personalBests: BeatenPersonalBests;
     };

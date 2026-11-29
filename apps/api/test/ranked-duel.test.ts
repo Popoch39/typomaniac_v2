@@ -451,6 +451,34 @@ test("a Custom Duel between two Players leaves both Standings untouched, and its
   });
 });
 
+test("a ranked Duel tells each Player the Personal bests they beat, against their Custom Duels before it", async () => {
+  let customEnds: readonly ServerMessage[] = [];
+  const { players } = await openRankedDuel([], {
+    // A Custom Duel first, the first Player typing nothing in it.
+    beforeQueue: async (origin, [creator, opponent]) => {
+      if (!creator || !opponent) throw new Error("Expected two Players");
+      const created = await fetch(`${origin}/api/duels`, {
+        method: "POST",
+        headers: { cookie: creator.cookie },
+      });
+      const { id } = (await created.json()) as { id: string };
+      const seated = await seat([origin], id, [creator, opponent]);
+      customEnds = await play(seated, ["second", "second"]);
+      for (const { socket } of seated) socket.close();
+    },
+  });
+  const [first] = players;
+
+  const ends = await play(players, ["first", "first"]);
+
+  expect(customEnds).toHaveLength(2);
+  expect(ends[0].personalBests.wpm).toEqual({
+    previous: 0,
+    current: Math.max(...ends[0].rounds.map((round) => round.results[first.seat].wpm)),
+  });
+  expect(ends[1].personalBests.wpm).toBeUndefined();
+});
+
 test("with two API instances ending the ranked Duel at once, each Standing moves exactly once and both Players are told the same end once", async () => {
   // Each Player on their own instance, and both final Ticks of a Round sent together.
   const { duelId, players } = await openRankedDuel([], { instances: 2 });

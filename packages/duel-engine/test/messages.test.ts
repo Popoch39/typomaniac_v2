@@ -84,6 +84,7 @@ const serverMessages: ServerMessage[] = [
       },
     ],
     ranked: null,
+    personalBests: {},
   },
   {
     type: "end",
@@ -104,6 +105,7 @@ const serverMessages: ServerMessage[] = [
       },
       { lpDelta: 0, rankChange: "none", rank: null, placement: { played: 2, total: 5 } },
     ],
+    personalBests: { wpm: { previous: 98.4, current: 104.2 } },
   },
 ];
 

@@ -16,6 +16,8 @@ export {
 } from "./constants.ts";
 export { VIOLATION_CLOSE_REASON } from "./messages.ts";
 export type {
+  BeatenPersonalBest,
+  BeatenPersonalBests,
   BrowserHints,
   ClientMessage,
   FinishedRound,

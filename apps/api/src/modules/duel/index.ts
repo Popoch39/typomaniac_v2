@@ -35,6 +35,7 @@ import {
   createDuel,
   DUEL_EXPIRY_MS,
   DUEL_SWEEP_INTERVAL_MS,
+  endFor,
   endRound,
   finishedRounds,
   holdSeat,
@@ -348,7 +349,7 @@ export const createDuelRoutes = (
               if (start.announced) await relay.publish(ws.params.id, self.seat, countdown);
             }
             if (closed()) return abandon();
-            if (duel.phase.kind === "finalised") send(duel.phase.end);
+            if (duel.phase.kind === "finalised") send(endFor(duel.phase.end, self.seat));
           });
         },
         async message(ws, message) {
