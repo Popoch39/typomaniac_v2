@@ -20,7 +20,7 @@ export function FriendsPlayerRow({ player, failure, detail, children }: FriendsP
     <li className="flex flex-col gap-1 border-t-2 border-surface-plate pt-3 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-1">
         <OrnamentedAvatar player={player} ornament={player.ornament} size="sm" />
-        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="flex min-w-0 grow basis-36 flex-col gap-1.5">
           <span className="truncate text-base font-extrabold">
             <PlayerPageLink player={player} />
           </span>
