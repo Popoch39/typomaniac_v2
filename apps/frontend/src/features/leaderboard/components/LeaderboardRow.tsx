@@ -22,11 +22,11 @@ export function LeaderboardRow({ player, isOwn, addFriend }: LeaderboardRowProps
       {...ownRowAttributes(isOwn)}
       className="group/row scroll-my-6 border-t-2 border-b-0 border-surface-plate outline-none hover:bg-transparent aria-[current=true]:bg-surface-raised aria-[current=true]:outline-2 aria-[current=true]:-outline-offset-2 aria-[current=true]:outline-action"
     >
-      <TableCell className="py-2.5 pr-4 pl-5 text-right font-mono text-[17px] font-bold group-aria-[current=true]/row:text-action">
+      <TableCell className="py-2.5 pr-4 pl-5 text-right type-metric group-aria-[current=true]/row:text-action">
         {player.position}
       </TableCell>
       <TableCell className="px-4 py-2.5">
-        <span className="flex items-center gap-3.5 text-base font-extrabold">
+        <span className="flex items-center gap-3.5 type-player-name text-lg">
           <OrnamentedAvatar player={player} ornament={player.ornament} size="sm" isOwn={isOwn} />
           <PlayerPageLink player={player} />
           {isOwn && <YouTag />}
@@ -35,7 +35,7 @@ export function LeaderboardRow({ player, isOwn, addFriend }: LeaderboardRowProps
       <TableCell className="px-4 py-2.5">
         <RankLabel rank={player.rank} />
       </TableCell>
-      <TableCell className="px-4 py-2.5 text-right font-mono text-[17px] font-bold">
+      <TableCell className="px-4 py-2.5 text-right type-metric">
         <LpAmount lp={player.rank.lp} />
       </TableCell>
       <TableCell className="py-2.5 pr-6 pl-4">

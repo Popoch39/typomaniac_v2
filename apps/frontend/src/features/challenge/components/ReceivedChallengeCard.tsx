@@ -21,7 +21,7 @@ export function ReceivedChallengeCard({ challenge }: ReceivedChallengeCardProps)
       <div className="flex items-center gap-3">
         <OrnamentedAvatar player={challenger} ornament={challenger.ornament} size="sm" />
         <span className="flex min-w-0 flex-col gap-1.5">
-          <span className="truncate text-base font-extrabold">{challenger.nickname}</span>
+          <span className="truncate type-player-name text-lg">{challenger.nickname}</span>
           <PlayerRank rank={challenger.rank} />
         </span>
       </div>

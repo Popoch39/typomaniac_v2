@@ -28,7 +28,7 @@ export function PlayerAvatar({ player, isOwn = false, className }: PlayerAvatarP
       {/* Sized in em, so that the initial grows with the font size the Avatar is given. */}
       <AvatarFallback
         className={cn(
-          "rounded-[8px] font-display text-[1.25em]",
+          "rounded-[8px] font-key text-[1.25em] font-extrabold uppercase italic",
           isOwn ? "bg-action text-on-key" : "bg-key-face text-ink",
         )}
       >

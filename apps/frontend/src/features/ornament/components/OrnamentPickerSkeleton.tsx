@@ -14,7 +14,7 @@ export function OrnamentPickerSkeleton() {
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-4 p-0 pb-1">
         {OPTIONS.map(({ choice, label, unlockHint }) => (
           <li key={choice} className="flex">
-            <span className="flex min-h-11 w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-key-outline bg-surface-plate px-4 py-3 font-display text-base leading-none text-ink-subtle">
+            <span className="flex min-h-11 w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-key-outline bg-surface-plate px-4 py-3 type-key-label text-lg text-ink-subtle">
               <span className="h-19 w-16 shrink-0" />
               <span className="font-extrabold">{label}</span>
               {unlockHint && (

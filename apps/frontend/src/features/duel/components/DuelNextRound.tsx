@@ -7,7 +7,7 @@ export function DuelNextRound() {
     <p
       role="timer"
       aria-live="polite"
-      className="m-0 min-h-lh font-display text-[56px] leading-none text-ink tabular-nums"
+      className="m-0 min-h-lh font-display text-[56px] leading-none font-black text-ink tabular-nums"
     >
       {next}
     </p>

@@ -28,16 +28,13 @@ export function DuelBandIdentity({ side, isOwn }: DuelBandIdentityProps) {
         <span
           title={side.name}
           className={cn(
-            "min-h-lh max-w-full truncate text-[22px] leading-none font-extrabold underline-offset-4 group-hover/card:underline group-focus-visible/card:underline",
+            "min-h-lh max-w-full truncate type-player-name underline-offset-4 group-hover/card:underline group-focus-visible/card:underline",
             isOwn ? "text-action" : "text-opponent",
           )}
         >
           {side.name}
         </span>
-        <span
-          aria-live="polite"
-          className="min-h-lh font-mono text-[13px] font-bold text-ink-subtle tabular-nums"
-        >
+        <span aria-live="polite" className="min-h-lh type-mono-sm text-ink-subtle tabular-nums">
           {side.rankLine}
         </span>
       </span>

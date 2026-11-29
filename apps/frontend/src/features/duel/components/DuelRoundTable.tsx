@@ -23,12 +23,10 @@ export function DuelRoundTable({ caption, names, rows, reservedRows }: DuelRound
   return (
     <table className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-x-6 self-start">
       <thead className="contents">
-        <tr className={`${ROW} pb-3 font-mono text-xs font-bold`}>
-          <th className="text-left tracking-[.16em] whitespace-nowrap text-ink-subtle uppercase">
-            {caption}
-          </th>
-          <th className="truncate text-right text-action">{names.self}</th>
-          <th className="truncate text-right text-opponent">{names.opponent}</th>
+        <tr className={`${ROW} pb-3 type-table-head`}>
+          <th className="text-left whitespace-nowrap text-ink-subtle">{caption}</th>
+          <th className="truncate text-right text-action normal-case">{names.self}</th>
+          <th className="truncate text-right text-opponent normal-case">{names.opponent}</th>
         </tr>
       </thead>
       <tbody className="contents">
@@ -41,7 +39,7 @@ export function DuelRoundTable({ caption, names, rows, reservedRows }: DuelRound
               <td
                 key={side}
                 className={cn(
-                  "text-right font-mono text-[15px] font-bold tabular-nums",
+                  "text-right type-mono-body",
                   standingTones[standings[side] ?? "level"],
                 )}
               >
@@ -53,8 +51,8 @@ export function DuelRoundTable({ caption, names, rows, reservedRows }: DuelRound
         {Array.from({ length: Math.max(reservedRows - rows.length, 0) }, (_, index) => (
           <tr key={index} aria-hidden className={`${ROW} invisible border-t-2 py-2`}>
             <th className="text-sm font-normal">–</th>
-            <td className="font-mono text-[15px] font-bold">–</td>
-            <td className="font-mono text-[15px] font-bold">–</td>
+            <td className="type-mono-body">–</td>
+            <td className="type-mono-body">–</td>
           </tr>
         ))}
       </tbody>

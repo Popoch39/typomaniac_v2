@@ -8,7 +8,7 @@ interface AcceptCountdownProps {
 export function AcceptCountdown({ timeLeft, drainedShare }: AcceptCountdownProps) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="m-0 font-mono text-[13px] font-bold text-ink-muted">
+      <p className="m-0 type-mono-sm text-ink-muted">
         Both Players must Accept within{" "}
         <span role="timer" aria-label="Time left to accept the Duel">
           {timeLeft}

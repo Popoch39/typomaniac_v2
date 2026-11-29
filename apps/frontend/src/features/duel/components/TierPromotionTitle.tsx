@@ -19,7 +19,7 @@ export function TierPromotionTitle({ promotion, timings }: TierPromotionTitlePro
       {title.kind === "name" ? (
         <div className="flex items-center justify-center gap-4 rank-up-rise" style={nameStyle}>
           <TierBadge tier={tier} size="sm" />
-          <h1 className="m-0 font-display text-[48px] leading-none text-ink">{title.name}</h1>
+          <h1 className="m-0 type-rank-title slant text-ink">{title.name}</h1>
         </div>
       ) : (
         <h1 className="m-0 flex justify-center gap-2 pb-2.5">
@@ -35,7 +35,7 @@ export function TierPromotionTitle({ promotion, timings }: TierPromotionTitlePro
       )}
       <p className="m-0 flex items-baseline justify-center gap-2.5 rank-up-rise" style={lineStyle}>
         {title.kind === "keys" && (
-          <span className="font-display text-base text-(--rank-up-tier)">{title.name}</span>
+          <span className="type-tier-name text-(--rank-up-tier)">{title.name}</span>
         )}
         <span className="text-sm text-ink-subtle">{line}</span>
       </p>

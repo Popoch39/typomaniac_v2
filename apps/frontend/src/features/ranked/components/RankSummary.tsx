@@ -15,10 +15,10 @@ export function RankSummary({ rank }: RankSummaryProps) {
       <div className="flex flex-wrap items-center gap-6">
         <TierBadge tier={rank.tier} size="lg" />
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="m-0 type-rank-title text-ink">{name}</p>
-          <p className="m-0 flex items-baseline gap-2 font-mono font-bold">
+          <p className="m-0 type-rank-title slant text-ink">{name}</p>
+          <p className="m-0 flex items-baseline gap-2">
             <span className="type-metric-lg text-action">{rank.lp}</span>
-            <span className="text-lg text-ink-muted">LP</span>
+            <span className="type-label text-lg text-ink-muted">LP</span>
           </p>
         </div>
       </div>

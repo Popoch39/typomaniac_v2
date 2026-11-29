@@ -17,7 +17,7 @@ interface ReplayWordsProps {
 export function ReplayWords({ words }: ReplayWordsProps) {
   return (
     // Three lines tall whatever was typed, so that the replay never changes the height of the Review.
-    <div className="flex h-[5.4em] flex-wrap content-start gap-x-[0.6em] overflow-hidden font-mono text-xl leading-[1.8]">
+    <div className="flex h-[5.4em] flex-wrap content-start gap-x-[0.6em] overflow-hidden type-passage text-xl leading-[1.8]">
       {words.map(({ index, active, letters }) => (
         <span key={index} className={active ? "underline decoration-brand underline-offset-4" : ""}>
           {letters.map(({ char, state }, letterIndex) => (

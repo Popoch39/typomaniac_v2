@@ -21,7 +21,7 @@ export function DevSidebarStates() {
 
   return (
     <section aria-label="Sidebar" className="flex flex-col gap-8">
-      <h2 className="m-0 type-section-title font-normal text-ink">Sidebar</h2>
+      <h2 className="m-0 type-section-title text-ink">Sidebar</h2>
       {[false, true].map((isRail) => (
         <DevStateColumn key={String(isRail)} label={isRail ? "Icon rail" : "Expanded"}>
           <div className="flex flex-wrap items-end gap-8">

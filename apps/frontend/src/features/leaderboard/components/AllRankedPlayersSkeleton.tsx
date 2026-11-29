@@ -14,7 +14,7 @@ export function AllRankedPlayersSkeleton() {
       />
       <LeaderboardTableSkeleton />
       <div className="flex flex-wrap items-center justify-between gap-4 pb-1.5">
-        <SkeletonBlock className="h-lh w-56 font-mono text-[13px]" />
+        <SkeletonBlock className="h-lh w-56 type-mono-sm" />
         <SkeletonBlock className="h-11 w-96 max-w-full" />
       </div>
     </section>

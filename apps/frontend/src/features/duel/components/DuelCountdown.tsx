@@ -9,7 +9,7 @@ export function DuelCountdown() {
       <p
         role="timer"
         aria-live="assertive"
-        className="m-0 min-h-lh font-display text-[clamp(120px,14vw,200px)] leading-none text-ink tabular-nums"
+        className="m-0 min-h-lh font-display text-[clamp(120px,14vw,200px)] leading-none font-black text-ink tabular-nums"
       >
         <span aria-hidden="true">{shown}</span>
         <span className="sr-only">{label}</span>

@@ -16,8 +16,8 @@ export function PlacementSummary({ placement }: PlacementSummaryProps) {
       <div className="flex flex-wrap items-center gap-6">
         <TierBadge tier="unranked" size="lg" />
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="m-0 type-rank-title text-ink">Unranked</p>
-          <p className="m-0 font-mono font-bold text-ink-muted">
+          <p className="m-0 type-rank-title slant text-ink">Unranked</p>
+          <p className="m-0 type-mono-body text-ink-muted">
             <span className="text-action">{placement.played}</span> of {placement.total} Placement
             Duels played
           </p>

@@ -6,7 +6,7 @@ export function SidebarTitle() {
   return (
     <Link to="/" className="flex items-center gap-3 rounded-md pb-1.5 text-ink no-underline">
       <LogoKey />
-      <span className="type-wordmark group-data-[collapsible=icon]:sr-only">Typomaniac</span>
+      <span className="type-wordmark slant group-data-[collapsible=icon]:sr-only">Typomaniac</span>
     </Link>
   );
 }

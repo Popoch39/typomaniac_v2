@@ -23,7 +23,7 @@ export function DevProfileStates() {
 
   return (
     <section aria-label="Profile" className="flex flex-col gap-8">
-      <h2 className="m-0 type-section-title font-normal text-ink">Profile</h2>
+      <h2 className="m-0 type-section-title text-ink">Profile</h2>
       <div className="grid grid-cols-1 gap-12 xl:grid-cols-2">
         <DevStateColumn label="Skeleton">
           <ProfileSkeleton />

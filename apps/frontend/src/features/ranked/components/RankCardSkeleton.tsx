@@ -15,7 +15,7 @@ export function RankCardSkeleton({ title = "Your Rank" }: { title?: string }) {
       </div>
       <div className="flex min-h-24 flex-col gap-3">
         <div className="flex flex-col gap-3">
-          <SkeletonBlock className="h-lh font-mono text-[13px]" />
+          <SkeletonBlock className="h-lh type-mono-sm" />
           <SkeletonBlock className="h-5.5 rounded-xs" />
         </div>
         <SkeletonBlock className="h-lh w-3/4 text-sm" />

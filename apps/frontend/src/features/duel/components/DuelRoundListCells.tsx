@@ -14,11 +14,9 @@ export function DuelRoundListCells({ entry }: DuelRoundListCellsProps) {
       {/* The Duel overview has no pip, but keeps its cell so the values line up with the Rounds'. */}
       {entry.pip === null ? <span aria-hidden /> : <DuelRoundPip state={entry.pip} />}
       <span className="sr-only">{entry.spoken}, </span>
-      <span className="text-right font-mono text-[15px] font-bold text-action tabular-nums">
-        {own}
-      </span>
-      <span className="font-mono text-[15px] font-bold text-ink-subtle">–</span>
-      <span className="text-left font-mono text-[15px] font-bold text-opponent tabular-nums">
+      <span className="text-right type-mono-body text-action">{own}</span>
+      <span className="type-mono-body text-ink-subtle">–</span>
+      <span className="text-left type-mono-body text-opponent">
         {opponent}
         <span className="sr-only"> {entry.unit}</span>
       </span>

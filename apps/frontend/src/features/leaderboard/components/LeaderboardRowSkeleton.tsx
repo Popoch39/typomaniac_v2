@@ -7,7 +7,7 @@ export function LeaderboardRowSkeleton() {
   return (
     <TableRow className="border-t-2 border-b-0 border-surface-plate hover:bg-transparent">
       <TableCell className="py-2.5 pr-4 pl-5">
-        <SkeletonBlock className="ml-auto h-lh w-8 font-mono text-[17px]" />
+        <SkeletonBlock className="ml-auto h-lh w-8 type-metric" />
       </TableCell>
       <TableCell className="px-4 py-2.5">
         <span className="flex items-center gap-3.5">
@@ -19,7 +19,7 @@ export function LeaderboardRowSkeleton() {
         <SkeletonBlock className="h-14 w-36" />
       </TableCell>
       <TableCell className="px-4 py-2.5">
-        <SkeletonBlock className="ml-auto h-lh w-14 font-mono text-[17px]" />
+        <SkeletonBlock className="ml-auto h-lh w-14 type-metric" />
       </TableCell>
       <TableCell className="py-2.5 pr-6 pl-4" />
     </TableRow>

@@ -16,10 +16,7 @@ export function LpBar({ lp, next, from, isSweepHeld = false }: LpBarProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div
-        aria-hidden="true"
-        className="flex justify-between gap-3 font-mono text-[13px] font-bold text-ink-subtle"
-      >
+      <div aria-hidden="true" className="flex justify-between gap-3 type-mono-sm text-ink-subtle">
         <span>
           {held} / {max} LP
         </span>

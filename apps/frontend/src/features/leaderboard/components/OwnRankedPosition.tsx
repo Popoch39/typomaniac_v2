@@ -19,19 +19,19 @@ export function OwnRankedPosition({ own, name, progress }: OwnRankedPositionProp
   return (
     <div className="flex flex-wrap items-center gap-6 pb-1">
       <div className="flex flex-none items-center gap-4">
-        <span className="font-mono text-[40px] leading-none font-bold text-ink">
+        <span className="type-metric-lg text-ink">
           <span className="sr-only">Position </span>#{own.position}
         </span>
         <OrnamentedAvatar player={own} ornament={own.ornament} size="sm" isOwn />
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-[17px] font-extrabold text-ink">
+          <span className="truncate type-player-name text-lg text-ink">
             <PlayerNickname player={own} />
           </span>
           <span className="type-tier-name text-ink">{name}</span>
         </span>
       </div>
       {progress === null ? (
-        <p className="m-0 font-mono text-[17px] font-bold text-ink">
+        <p className="m-0 type-metric text-ink">
           <LpAmount lp={own.rank.lp} />
         </p>
       ) : (

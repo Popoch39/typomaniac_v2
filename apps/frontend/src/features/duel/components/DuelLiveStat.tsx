@@ -13,7 +13,7 @@ interface DuelLiveStatProps {
 // text nor the sparkline next to it moves as the values grow.
 export function DuelLiveStat({ stat, isOwn = false }: DuelLiveStatProps) {
   return (
-    <p className="m-0 font-mono text-[15px] font-bold whitespace-pre text-ink-muted tabular-nums">
+    <p className="m-0 type-mono-body whitespace-pre text-ink-muted tabular-nums">
       <span className="sr-only">{stat.name}: </span>
       <span
         className={cn("inline-block w-[3ch] text-right", isOwn ? "text-action" : "text-opponent")}

@@ -15,7 +15,7 @@ export function LeaderboardPagination({ leaderboard }: LeaderboardPaginationProp
       aria-label="Leaderboard pages"
       className="flex flex-wrap items-center justify-between gap-4 pb-1.5"
     >
-      <span className="font-mono text-[13px] font-bold text-ink-subtle">{summary}</span>
+      <span className="type-mono-sm text-ink-subtle">{summary}</span>
       <div className="flex flex-wrap items-center gap-2.5">
         <StepKey label="Prev" page={previous} />
         {items.map((item, index) =>
@@ -23,7 +23,7 @@ export function LeaderboardPagination({ leaderboard }: LeaderboardPaginationProp
             <span
               key={`ellipsis-${index}`}
               aria-hidden="true"
-              className="px-1 font-mono text-[15px] font-bold text-ink-subtle"
+              className="px-1 type-mono-body text-ink-subtle"
             >
               …
             </span>

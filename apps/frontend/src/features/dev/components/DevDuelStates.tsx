@@ -12,7 +12,7 @@ import { DevStateColumn } from "./DevStateColumn.tsx";
 export function DevDuelStates() {
   return (
     <section aria-label="Duel" className="flex flex-col gap-8">
-      <h2 className="m-0 type-section-title font-normal text-ink">Duel</h2>
+      <h2 className="m-0 type-section-title text-ink">Duel</h2>
       <div className="grid grid-cols-1 gap-12 xl:grid-cols-2">
         <DevStateColumn label="Connecting">
           <div className="flex flex-col gap-4">

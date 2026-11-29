@@ -29,7 +29,7 @@ export function PlayerChip({ player }: PlayerChipProps) {
         className="group-data-[collapsible=icon]:[zoom:0.75]"
       />
       <span className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:sr-only">
-        <span className="truncate font-extrabold">
+        <span className="truncate type-player-name text-[17px]">
           <PlayerNickname player={player} />
         </span>
         <PlayerStandingLine player={player} />

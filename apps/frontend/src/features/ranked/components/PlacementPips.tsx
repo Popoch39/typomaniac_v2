@@ -33,7 +33,7 @@ export function PlacementPips({ outcomes, total }: PlacementPipsProps) {
               : `Duel ${number}, ${outcomeLabel[outcome]}`
           }
           className={cn(
-            "keycap grid h-14 place-items-center rounded-md font-display text-[22px]",
+            "keycap grid h-14 place-items-center rounded-md type-key-label text-[22px]",
             outcome === null ? "bg-surface-plate text-ink-subtle" : outcomeKey[outcome],
           )}
         >

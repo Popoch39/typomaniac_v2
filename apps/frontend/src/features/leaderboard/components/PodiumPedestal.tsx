@@ -20,7 +20,7 @@ export function PodiumPedestal({ position }: PodiumPedestalProps) {
     >
       <span
         className={cn(
-          "font-display text-5xl leading-none md:text-[64px]",
+          "font-display text-5xl leading-none font-black md:text-[64px]",
           isFirst ? "text-on-key" : "text-ink",
         )}
       >

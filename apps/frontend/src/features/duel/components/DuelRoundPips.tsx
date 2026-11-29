@@ -7,7 +7,7 @@ export function DuelRoundPips() {
   return (
     <div className="flex items-center gap-2">
       {/* A fixed width, so the pips stay put when "Round 2" becomes "Duel over". */}
-      <span className="mr-1 min-h-lh w-24 text-right font-mono text-xs font-bold tracking-[.16em] text-ink-subtle uppercase">
+      <span className="mr-1 min-h-lh w-24 text-right type-table-head text-ink-subtle">
         {roundPips.caption}
       </span>
       {/* Three 14px pips and their gaps, kept before the pips are known. */}

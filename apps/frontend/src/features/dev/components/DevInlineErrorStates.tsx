@@ -19,7 +19,7 @@ export function DevInlineErrorStates() {
 
   return (
     <section aria-label="Inline errors" className="flex flex-col gap-8">
-      <h2 className="m-0 type-section-title font-normal text-ink">Inline errors</h2>
+      <h2 className="m-0 type-section-title text-ink">Inline errors</h2>
       <DevStateColumn label="Under a key">
         <Panel title="Custom Duel" tag="Best of 3" className="max-w-md">
           <div className="flex flex-col items-start gap-3 pb-2">

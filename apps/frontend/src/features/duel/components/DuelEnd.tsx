@@ -20,7 +20,7 @@ export function DuelEnd() {
       {/* The central block fills what the details band leaves, so the band stays at the bottom. */}
       <section className="flex grow flex-col items-center justify-center gap-[22px] text-center">
         <DuelCaption>{ended.caption}</DuelCaption>
-        <h1 className="m-0 font-display text-[56px] leading-none font-normal text-ink">{title}</h1>
+        <h1 className="m-0 type-headline slant text-ink">{title}</h1>
         <DuelRankedEnd />
         <DuelEndActions />
       </section>

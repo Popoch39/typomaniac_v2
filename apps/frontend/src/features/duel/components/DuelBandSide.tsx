@@ -24,12 +24,7 @@ export function DuelBandSide({ side, isOwn = false }: DuelBandSideProps) {
         </DuelOpponentCard>
       )}
       <span className="grow" />
-      <div
-        className={cn(
-          "flex items-center gap-2.5 font-mono font-bold tabular-nums",
-          !isOwn && "flex-row-reverse",
-        )}
-      >
+      <div className={cn("flex items-center gap-2.5 type-metric", !isOwn && "flex-row-reverse")}>
         <span
           className={cn(
             "flex w-[6ch] flex-col gap-1 text-[15px] leading-none",
@@ -51,7 +46,7 @@ export function DuelBandSide({ side, isOwn = false }: DuelBandSideProps) {
         </span>
         <span
           className={cn(
-            "w-[4ch] text-[30px] leading-none text-ink xl:text-[44px]",
+            "w-[4ch] type-metric-lg text-[30px] text-ink xl:text-[44px]",
             isOwn ? "text-right" : "text-left",
           )}
         >

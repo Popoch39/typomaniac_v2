@@ -20,18 +20,18 @@ export function DuelRankedEnd() {
     <section aria-label="Standing" className="flex w-110 max-w-full flex-col gap-3">
       <div className="flex h-14 items-center justify-center gap-3">
         {block && <TierBadge tier={block.tier} size="sm" />}
-        <p className="m-0 flex items-baseline gap-2.5 font-mono font-bold tabular-nums">
+        <p className="m-0 flex items-baseline gap-2.5">
           {block?.lpDelta && (
             <>
-              <span className={cn("text-[40px] leading-none", TONES[block.lpDelta.tone])}>
+              <span className={cn("type-metric-lg text-[40px]", TONES[block.lpDelta.tone])}>
                 {block.lpDelta.amount}
               </span>
-              <span className="text-lg text-ink-muted">LP</span>
+              <span className="type-label text-lg text-ink-muted">LP</span>
             </>
           )}
           <span
             className={cn(
-              "text-sm [&:not(:first-child)]:ml-2",
+              "type-mono-body text-sm [&:not(:first-child)]:ml-2",
               block?.isAnnounced ? "text-ink" : "text-ink-subtle",
             )}
           >
@@ -48,9 +48,7 @@ export function DuelRankedEnd() {
             isSweepHeld={isLpSweepHeld}
           />
         )}
-        {block?.placement && (
-          <p className="m-0 font-mono text-sm font-bold text-ink-subtle">{block.placement}</p>
-        )}
+        {block?.placement && <p className="m-0 type-status text-ink-subtle">{block.placement}</p>}
       </div>
     </section>
   );

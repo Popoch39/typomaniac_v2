@@ -8,6 +8,7 @@ import { setQueueDuelNavigation } from "./features/queue/store/useQueueStore.ts"
 import "./index.css";
 import { router } from "./router.ts";
 import { queryClient } from "./shared/api/queryClient.ts";
+import { waitForFonts } from "./shared/lib/waitForFonts.ts";
 
 followSignedInPlayer();
 const goToDuel = (duelId: string) =>
@@ -15,6 +16,7 @@ const goToDuel = (duelId: string) =>
 setChallengeDuelNavigation(goToDuel);
 setQueueDuelNavigation(goToDuel);
 
+await waitForFonts();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

@@ -15,13 +15,13 @@ export function PodiumPlayer({ player, isOwn }: PodiumPlayerProps) {
     <>
       <OrnamentedAvatar player={player} ornament={player.ornament} size="md" isOwn={isOwn} />
       <span className="flex max-w-full items-center gap-2.5">
-        <span className="min-w-0 truncate text-2xl font-extrabold text-ink">
+        <span className="min-w-0 truncate type-player-name text-ink">
           <PlayerPageLink player={player} />
         </span>
         {isOwn && <YouTag />}
       </span>
       <RankLabel rank={player.rank}>
-        <span className="font-mono text-[17px] font-bold text-ink">
+        <span className="type-metric text-ink">
           <LpAmount lp={player.rank.lp} />
         </span>
       </RankLabel>

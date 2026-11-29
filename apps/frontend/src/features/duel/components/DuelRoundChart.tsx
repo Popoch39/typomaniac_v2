@@ -19,7 +19,7 @@ export function DuelRoundChart({ caption, chart }: DuelRoundChartProps) {
         role="img"
         aria-label={chart.label}
         viewBox="0 0 520 120"
-        className="h-30 w-full max-w-130 font-mono text-xs font-bold"
+        className="h-30 w-full max-w-130 type-mono-sm"
       >
         <g className="fill-ink-subtle">
           {chart.gridlines.map(({ wpm, y }) => (
