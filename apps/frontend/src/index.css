@@ -292,6 +292,88 @@
 }
 
 /*
+ * The Personal best card lands with a bounce, throws a ring of the action colour, rolls each new value
+ * up from the previous one, and a sheen crosses it once the counters stop. Under reduced motion the card
+ * shows its final state directly: the ring and the sheen never show, and each reel rests on the new value.
+ */
+@utility personal-best-land {
+  animation: personal-best-land 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes personal-best-land {
+  0% {
+    transform: translateY(16px) scale(0.9);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-2px) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@utility personal-best-ring {
+  animation: personal-best-ring 0.8s cubic-bezier(0.1, 0.7, 0.3, 1) 0.3s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes personal-best-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* A reel of glyphs rests on its last, --reel-stop lines up, and rolls there from its first. */
+@utility personal-best-reel {
+  transform: translateY(calc(var(--reel-stop) * -1lh));
+  animation: personal-best-reel 1s cubic-bezier(0.16, 1, 0.3, 1) var(--reel-delay) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes personal-best-reel {
+  from {
+    transform: none;
+  }
+}
+
+@utility personal-best-sheen {
+  animation: personal-best-sheen 0.7s ease-in-out 1.2s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes personal-best-sheen {
+  0% {
+    transform: translateX(-120%) skewX(-12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(330%) skewX(-12deg);
+    opacity: 1;
+  }
+}
+
+/*
  * The Queue panel of the Ranked page and the Queue toast share this name, never both on one page: a
  * view transition between the two pages moves and resizes one into the other.
  */

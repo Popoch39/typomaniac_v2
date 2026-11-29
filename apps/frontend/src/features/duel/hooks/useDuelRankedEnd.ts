@@ -13,7 +13,7 @@ export function useDuelRankedEnd() {
     state.lifecycle.kind === "finished" ? state.lifecycle.end : null,
   );
   const seat = useDuelStore((state) => state.seat);
-  const isLpSweepHeld = useTierPromotionStore((state) => state.isLpSweepHeld);
+  const isLpSweepHeld = useTierPromotionStore((state) => state.isEndHeld);
   const ranked = end?.ranked ?? null;
   return {
     isRanked,

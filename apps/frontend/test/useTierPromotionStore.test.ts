@@ -44,13 +44,28 @@ test("a Duel without a Tier promotion never opens the scene", () => {
   store.getState().end(toGoldThree);
 
   expect(store.getState().promotion).toBeNull();
-  expect(store.getState().isLpSweepHeld).toBe(false);
+  expect(store.getState().isEndHeld).toBe(false);
 });
 
-test("the LP sweep is held while the scene is open, and released once it is dismissed", () => {
+test("the LP sweep and the Personal best card are held while the scene is open, and released once it is dismissed", () => {
   store.getState().end(toGoldFour);
-  expect(store.getState().isLpSweepHeld).toBe(true);
+  expect(store.getState().isEndHeld).toBe(true);
 
   store.getState().dismiss();
-  expect(store.getState().isLpSweepHeld).toBe(false);
+  expect(store.getState().isEndHeld).toBe(false);
+});
+
+test("without a Tier promotion, the Personal best card shows at once", () => {
+  expect(store.getState().isEndHeld).toBe(false);
+
+  store.getState().end(toGoldThree);
+  expect(store.getState().isEndHeld).toBe(false);
+});
+
+test("a Duel ended again after its scene was closed, as on a reconnection, shows the card at once", () => {
+  store.getState().end(toGoldFour);
+  store.getState().dismiss();
+
+  store.getState().end(toGoldFour);
+  expect(store.getState().isEndHeld).toBe(false);
 });

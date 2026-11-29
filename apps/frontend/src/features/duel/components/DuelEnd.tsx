@@ -23,8 +23,11 @@ export function DuelEnd() {
         <DuelCaption>{ended.caption}</DuelCaption>
         <h1 className="m-0 type-headline slant text-ink">{title}</h1>
         <DuelRankedEnd />
-        <DuelEndActions />
-        <DuelPersonalBestCard />
+        {/* The Personal best card is placed from the actions, which sit at the bottom of the block. */}
+        <div className="relative">
+          <DuelEndActions />
+          <DuelPersonalBestCard />
+        </div>
       </section>
       <DuelRoundDetails hasOverview />
       <TierPromotionScene />
