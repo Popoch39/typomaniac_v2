@@ -7,7 +7,8 @@ export type Section =
   | "/practice"
   | "/friends"
   | "/profile"
-  | "/admin";
+  | "/admin"
+  | "/settings";
 
 export function useIsCurrentSection(section: Section) {
   const matchRoute = useMatchRoute();

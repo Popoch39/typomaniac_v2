@@ -6,6 +6,7 @@ import { LeaderboardIcon } from "./LeaderboardIcon.tsx";
 import { PracticeIcon } from "./PracticeIcon.tsx";
 import { ProfileIcon } from "./ProfileIcon.tsx";
 import { RankedIcon } from "./RankedIcon.tsx";
+import { SettingsIcon } from "./SettingsIcon.tsx";
 import { SidebarNavLink } from "./SidebarNavLink.tsx";
 
 export function SidebarNav() {
@@ -20,6 +21,7 @@ export function SidebarNav() {
           <SidebarNavLink to="/friends" icon={<FriendsIcon />} label="Friends" />
           <SidebarNavLink to="/profile" icon={<ProfileIcon />} label="Profile" />
           <AdminNavLink />
+          <SidebarNavLink to="/settings" icon={<SettingsIcon />} label="Settings" />
         </SidebarMenu>
       </nav>
     </SidebarGroup>

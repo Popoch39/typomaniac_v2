@@ -48,10 +48,13 @@ const samplesQueryOptions = (keySound: AudibleKeySound) =>
     gcTime: Infinity,
   });
 
-/** Fetches and decodes a Key sound ahead of its first key; one that fails to load stays silent. */
-export function loadKeySound(keySound: KeySound) {
+/**
+ * Fetches and decodes a Key sound ahead of its first key, settling once it is ready; one that fails
+ * to load stays silent.
+ */
+export async function loadKeySound(keySound: KeySound) {
   if (keySound === "none") return;
-  void queryClient.prefetchQuery(samplesQueryOptions(keySound));
+  await queryClient.prefetchQuery(samplesQueryOptions(keySound));
 }
 
 let context: AudioContext | null = null;

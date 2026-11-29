@@ -18,6 +18,7 @@ import { Route as ShellLeaderboardRouteImport } from './routes/_shell/leaderboar
 import { Route as ShellPracticeRouteImport } from './routes/_shell/practice'
 import { Route as ShellProfileRouteImport } from './routes/_shell/profile'
 import { Route as ShellRankedRouteImport } from './routes/_shell/ranked'
+import { Route as ShellSettingsRouteImport } from './routes/_shell/settings'
 import { Route as ShellSignInRouteImport } from './routes/_shell/sign-in'
 import { Route as DevRankupRouteImport } from './routes/dev.rankup'
 import { Route as DevStatesRouteImport } from './routes/dev.states'
@@ -68,6 +69,11 @@ const ShellRankedRoute = ShellRankedRouteImport.update({
   path: '/ranked',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellSettingsRoute = ShellSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ShellRoute,
+} as any)
 const ShellSignInRoute = ShellSignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/practice': typeof ShellPracticeRoute
   '/profile': typeof ShellProfileRoute
   '/ranked': typeof ShellRankedRoute
+  '/settings': typeof ShellSettingsRoute
   '/sign-in': typeof ShellSignInRoute
   '/dev/rankup': typeof DevRankupRoute
   '/dev/states': typeof DevStatesRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/practice': typeof ShellPracticeRoute
   '/profile': typeof ShellProfileRoute
   '/ranked': typeof ShellRankedRoute
+  '/settings': typeof ShellSettingsRoute
   '/sign-in': typeof ShellSignInRoute
   '/dev/rankup': typeof DevRankupRoute
   '/dev/states': typeof DevStatesRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/_shell/practice': typeof ShellPracticeRoute
   '/_shell/profile': typeof ShellProfileRoute
   '/_shell/ranked': typeof ShellRankedRoute
+  '/_shell/settings': typeof ShellSettingsRoute
   '/_shell/sign-in': typeof ShellSignInRoute
   '/dev/rankup': typeof DevRankupRoute
   '/dev/states': typeof DevStatesRoute
@@ -152,6 +161,7 @@ export interface FileRouteTypes {
     | '/practice'
     | '/profile'
     | '/ranked'
+    | '/settings'
     | '/sign-in'
     | '/dev/rankup'
     | '/dev/states'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/practice'
     | '/profile'
     | '/ranked'
+    | '/settings'
     | '/sign-in'
     | '/dev/rankup'
     | '/dev/states'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/_shell/practice'
     | '/_shell/profile'
     | '/_shell/ranked'
+    | '/_shell/settings'
     | '/_shell/sign-in'
     | '/dev/rankup'
     | '/dev/states'
@@ -263,6 +275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellRankedRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/settings': {
+      id: '/_shell/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof ShellSettingsRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/_shell/sign-in': {
       id: '/_shell/sign-in'
       path: '/sign-in'
@@ -309,6 +328,7 @@ interface ShellRouteChildren {
   ShellPracticeRoute: typeof ShellPracticeRoute
   ShellProfileRoute: typeof ShellProfileRoute
   ShellRankedRoute: typeof ShellRankedRoute
+  ShellSettingsRoute: typeof ShellSettingsRoute
   ShellSignInRoute: typeof ShellSignInRoute
   ShellPlayersNicknameRoute: typeof ShellPlayersNicknameRoute
 }
@@ -321,6 +341,7 @@ const ShellRouteChildren: ShellRouteChildren = {
   ShellPracticeRoute: ShellPracticeRoute,
   ShellProfileRoute: ShellProfileRoute,
   ShellRankedRoute: ShellRankedRoute,
+  ShellSettingsRoute: ShellSettingsRoute,
   ShellSignInRoute: ShellSignInRoute,
   ShellPlayersNicknameRoute: ShellPlayersNicknameRoute,
 }
