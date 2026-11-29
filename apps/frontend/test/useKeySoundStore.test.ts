@@ -47,6 +47,20 @@ test("the Key sound and volume chosen are read back after a reload", () => {
   expect(reloaded.getState().volume).toBe(25);
 });
 
+test.each(["blue", "brown", "red", "thock", "none"] as const)(
+  "the Key sound %s, once chosen, is read back after a reload",
+  (keySound) => {
+    const storage = memoryStorage();
+    createKeySoundStore(() => storage)
+      .getState()
+      .chooseKeySound(keySound);
+
+    const reloaded = createKeySoundStore(() => storage);
+
+    expect(reloaded.getState().keySound).toBe(keySound);
+  },
+);
+
 test.each([
   [
     "an unknown Key sound and a volume out of range",
