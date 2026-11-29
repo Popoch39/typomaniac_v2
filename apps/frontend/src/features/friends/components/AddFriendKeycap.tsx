@@ -6,11 +6,17 @@ import { FriendKeyFailure } from "./FriendKeyFailure.tsx";
 interface AddFriendKeycapProps {
   player: { id: string; relation: Relation };
   size?: "sm" | "lg";
+  variant?: "neutral" | "action";
   /** Where a failure hangs under the key: centred on it, or from its end edge. */
   failureAlign?: "center" | "end";
 }
 
-export function AddFriendKeycap({ player, size, failureAlign = "center" }: AddFriendKeycapProps) {
+export function AddFriendKeycap({
+  player,
+  size,
+  variant = "action",
+  failureAlign = "center",
+}: AddFriendKeycapProps) {
   const { label, disabled, press, failure } = useAddFriendKey(player);
 
   return (
@@ -20,7 +26,7 @@ export function AddFriendKeycap({ player, size, failureAlign = "center" }: AddFr
         label={label}
         disabled={disabled}
         onPress={press}
-        variant="action"
+        variant={variant}
         size={size}
       />
       <FriendKeyFailure failure={failure} align={failureAlign} />

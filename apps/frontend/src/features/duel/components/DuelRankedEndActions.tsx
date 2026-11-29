@@ -10,12 +10,15 @@ export function DuelRankedEndActions() {
   const findNextDuel = useFindNextDuel();
 
   return (
-    <DuelEndKeys>
-      <Keycap type="button" variant="brand" size="xl" onClick={findNextDuel}>
-        <FindDuelIcon />
-        Find a Duel
-      </Keycap>
-      <Keycap asChild variant="neutral" size="lg">
+    <DuelEndKeys
+      primary={
+        <Keycap type="button" variant="brand" size="xl" onClick={findNextDuel} className="w-full">
+          <FindDuelIcon />
+          Find a Duel
+        </Keycap>
+      }
+    >
+      <Keycap asChild variant="neutral" size="sm">
         <Link to="/ranked">Back to Ranked</Link>
       </Keycap>
       <DuelAddFriend />

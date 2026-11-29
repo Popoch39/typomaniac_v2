@@ -8,7 +8,7 @@ export function DuelReportOpponent() {
 
   return (
     <div className="relative">
-      <Keycap type="button" variant="neutral" size="lg" onClick={report} disabled={disabled}>
+      <Keycap type="button" variant="neutral" size="sm" onClick={report} disabled={disabled}>
         {/* Every label stacked in one cell, the hidden ones keeping the key at the longest's size. */}
         <span aria-live="polite" className="grid">
           {REPORT_LABELS.map((each) => (

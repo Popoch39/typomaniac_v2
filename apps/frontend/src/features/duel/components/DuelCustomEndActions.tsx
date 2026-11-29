@@ -10,11 +10,21 @@ export function DuelCustomEndActions() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <DuelEndKeys>
-        <Keycap type="button" variant="brand" size="xl" onClick={create} disabled={isPending}>
-          {isPending ? "Creating…" : "New Custom Duel"}
-        </Keycap>
-        <Keycap asChild variant="neutral" size="lg">
+      <DuelEndKeys
+        primary={
+          <Keycap
+            type="button"
+            variant="brand"
+            size="xl"
+            onClick={create}
+            disabled={isPending}
+            className="w-full"
+          >
+            {isPending ? "Creating…" : "New Custom Duel"}
+          </Keycap>
+        }
+      >
+        <Keycap asChild variant="neutral" size="sm">
           <Link to="/">Back home</Link>
         </Keycap>
         <DuelAddFriend />
