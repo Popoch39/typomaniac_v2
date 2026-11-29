@@ -8,9 +8,19 @@ type KeySoundSamples = {
   readonly release: AudioBuffer;
 };
 
-// Each sound is a few percent off the sample, so fast typing does not repeat one identical click.
-const PITCH_VARIATION = 0.04;
-const GAIN_VARIATION = 0.08;
+// One sample replayed identically at typing speed reads as a rattle, not as a keyboard: each sound
+// is struck at its own strength, which sets both how loud and how bright it is, and at its own pitch.
+const PITCH_VARIATION = 0.07;
+const GAIN_VARIATION = 0.18;
+// The recordings are close-miked: their top end is what makes a fast run harsh.
+const TONE_CUTOFF_HZ = 6500;
+const TONE_VARIATION = 0.35;
+// The release is a second transient per key; at the level of the press it doubles the rate of clicks.
+const RELEASE_GAIN = 0.4;
+// Presses closer together than this overlap, so a fast run would be louder than slow typing; the
+// closer they are, the more the next one is held back, down to BURST_GAIN.
+const BURST_WINDOW_SECONDS = 0.2;
+const BURST_GAIN = 0.65;
 // The error sound is the press sample made lower, duller and rougher, the same way for every Key
 // sound, so each Key sound's error still sounds like its own keyboard without a sample of its own.
 const ERROR_PITCH = 0.72;
@@ -59,6 +69,7 @@ export async function loadKeySound(keySound: KeySound) {
 
 let context: AudioContext | null = null;
 let saturationCurve: Float32Array<ArrayBuffer> | null = null;
+let lastPressAt = Number.NEGATIVE_INFINITY;
 
 // Created, or resumed, on a key: the key is the user gesture that lets the browser play sound.
 function playingContext() {
@@ -82,6 +93,30 @@ function varied(value: number, variation: number) {
   return value * (1 + (Math.random() * 2 - 1) * variation);
 }
 
+function toneChain(
+  audio: AudioContext,
+  source: AudioBufferSourceNode,
+  strength: number,
+): AudioNode {
+  const filter = audio.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = TONE_CUTOFF_HZ * (1 + strength * TONE_VARIATION);
+  source.connect(filter);
+  return filter;
+}
+
+function burstGain(audio: AudioContext) {
+  const closeness = Math.max(0, 1 - (audio.currentTime - lastPressAt) / BURST_WINDOW_SECONDS);
+  lastPressAt = audio.currentTime;
+  return 1 - closeness * (1 - BURST_GAIN);
+}
+
+function gainOfKind(audio: AudioContext, kind: KeySoundKind) {
+  if (kind === "error") return ERROR_GAIN;
+  if (kind === "release") return RELEASE_GAIN;
+  return burstGain(audio);
+}
+
 function errorChain(audio: AudioContext, source: AudioBufferSourceNode): AudioNode {
   const filter = audio.createBiquadFilter();
   filter.type = "lowpass";
@@ -100,9 +135,11 @@ function play(kind: KeySoundKind, keySound: AudibleKeySound, volume: number) {
   const source = audio.createBufferSource();
   source.buffer = kind === "release" ? samples.release : samples.press;
   source.playbackRate.value = varied(isError ? ERROR_PITCH : 1, PITCH_VARIATION);
+  // From -1, the softest strike, to 1, the hardest.
+  const strength = Math.random() * 2 - 1;
   const gain = audio.createGain();
-  gain.gain.value = varied((volume / 100) * (isError ? ERROR_GAIN : 1), GAIN_VARIATION);
-  const last = isError ? errorChain(audio, source) : source;
+  gain.gain.value = (volume / 100) * gainOfKind(audio, kind) * (1 + strength * GAIN_VARIATION);
+  const last = isError ? errorChain(audio, source) : toneChain(audio, source, strength);
   last.connect(gain).connect(audio.destination);
   source.start();
 }
