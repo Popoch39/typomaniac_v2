@@ -16,9 +16,9 @@ interface PlayerPanelProps {
 export function PlayerPanel({ player, isOwn = false, action }: PlayerPanelProps) {
   return (
     <Panel title="Player">
-      <div className="flex items-center gap-6 pb-1">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pb-1">
         <OrnamentedAvatar player={player} ornament={player.ornament} size="lg" isOwn={isOwn} />
-        <p className="m-0 type-card-title wrap-anywhere text-ink normal-case">
+        <p className="m-0 min-w-0 grow basis-40 type-card-title wrap-anywhere text-ink normal-case">
           <PlayerNickname player={player} />
         </p>
         <div className="ml-auto shrink-0">{action}</div>
