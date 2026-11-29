@@ -1,13 +1,18 @@
 import { afterAll, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import {
+  DUEL_GAME_CONFIG,
   type FinishedRound,
   getRoundPoints,
   type Seat,
   type ServerMessage,
 } from "@repo/duel-engine";
-import type { GameEvent } from "@repo/typing-engine";
+import { applyEvent, createGame, type GameEvent, getResult } from "@repo/typing-engine";
 import { getLogger } from "@repo/logger";
 import { createApp } from "../src/app.ts";
+import { voidedDuel } from "../src/db/client.ts";
+import { saveDuel } from "../src/modules/duel/service.ts";
+import { revokeSanction, voidDuel } from "../src/modules/fair-play/service.ts";
 import { createTestAuth } from "./helpers/auth.ts";
 import { createTestDb } from "./helpers/db.ts";
 import { createCustomDuel, type DuelSocket, nextOfType, quickDuels } from "./helpers/duel.ts";
@@ -330,3 +335,126 @@ test("a finalisation retried after its save tells each Player the Personal bests
     await app.stop(true);
   }
 }, 40_000);
+
+// The Target words of a saved ranked Duel: as many as the Player at fault can fake in one Game.
+const RANKED_WORDS = Array.from({ length: 60 }, () => "typomaniac");
+
+// The Result of a Game of RANKED_WORDS where the first `count` words are inserted in one go.
+const rankedResult = (count: number) => {
+  const journal: GameEvent[] = [
+    { type: "start", at: 0 },
+    { type: "insert", at: 1000, text: `${RANKED_WORDS.slice(0, count).join(" ")} ` },
+    { type: "tick", at: 30_000 },
+  ];
+  return getResult(journal.reduce(applyEvent, createGame(DUEL_GAME_CONFIG, RANKED_WORDS)));
+};
+
+/**
+ * Saves a one-Round ranked Duel won by `atFault`, each seat typing the number of words given, the
+ * Player at fault's first, then voids it for them. Gives the Results of both Games.
+ */
+const saveVoidedDuel = async (
+  [atFault, opponent]: readonly [Account, Account],
+  [atFaultWords, opponentWords]: readonly [number, number],
+) => {
+  const duelId = crypto.randomUUID();
+  const results = [rankedResult(atFaultWords), rankedResult(opponentWords)] as const;
+  await saveDuel(testDb.db, duelId, {
+    kind: "ranked",
+    playerIds: [atFault.id, opponent.id],
+    outcomes: ["win", "loss"],
+    rounds: [
+      {
+        number: 1,
+        words: RANKED_WORDS,
+        startAt: Date.now() - 30_000,
+        endedAt: Date.now(),
+        journals: [[], []],
+        results,
+        multipliers: [1, 1],
+        outcomes: ["win", "loss"],
+      },
+    ],
+  });
+  const voided = await voidDuel(testDb.db, {
+    duelId,
+    playerId: atFault.id,
+    cause: "review",
+    at: new Date(),
+  });
+  if (voided !== "voided") throw new Error(`Duel ${duelId} was not voided: ${voided}`);
+  return { duelId, results };
+};
+
+test("the Games of a Voided Duel no longer count for the Player at fault: their Personal best falls back to their best remaining Game", async () => {
+  const instance = await startQuickInstance();
+  const players = [await signIn(instance), await signIn(instance)] as const;
+  const honest = await playDuel(instance, players, [
+    [firstLetter, clean(0)],
+    [firstLetter, clean(0)],
+  ]);
+  const { results } = await saveVoidedDuel(players, [60, 0]);
+
+  const { ends, seats } = await playDuel(instance, players, [
+    [clean(3), clean(0)],
+    [clean(3), clean(0)],
+  ]);
+
+  const current = bestOf(ends[0].rounds, seats[0]).wpm;
+  expect(current).toBeLessThan(results[0].wpm);
+  expect(ends[0].personalBests.wpm).toEqual({
+    previous: bestOf(honest.ends[0].rounds, honest.seats[0]).wpm,
+    current,
+  });
+});
+
+test("a Player at fault whose only Games are in Voided Duels has no Personal best: their next Duel beats nothing", async () => {
+  const instance = await startQuickInstance();
+  const players = [await signIn(instance), await signIn(instance)] as const;
+  await saveVoidedDuel(players, [1, 0]);
+
+  const { ends } = await playDuel(instance, players, [
+    [clean(3), clean(0)],
+    [clean(3), clean(0)],
+  ]);
+
+  expect(ends[0].personalBests).toEqual({});
+});
+
+test("the Opponent's Games in a Voided Duel still count for the Opponent", async () => {
+  const instance = await startQuickInstance();
+  const players = [await signIn(instance), await signIn(instance)] as const;
+  const { results } = await saveVoidedDuel(players, [60, 1]);
+
+  const { ends, seats } = await playDuel(instance, players, [
+    [clean(0), clean(3)],
+    [clean(0), clean(3)],
+  ]);
+
+  expect(ends[1].personalBests.wpm).toEqual({
+    previous: results[1].wpm,
+    current: bestOf(ends[1].rounds, seats[1]).wpm,
+  });
+});
+
+test("when the Sanction that voided a Duel is revoked, its Games count again for the Player at fault", async () => {
+  const instance = await startQuickInstance();
+  const players = [await signIn(instance), await signIn(instance)] as const;
+  const { duelId, results } = await saveVoidedDuel(players, [1, 0]);
+  const [voided] = await testDb.db
+    .select({ sanctionId: voidedDuel.sanctionId })
+    .from(voidedDuel)
+    .where(eq(voidedDuel.duelId, duelId));
+  if (!voided) throw new Error(`Duel ${duelId} is not voided`);
+  await revokeSanction(testDb.db, { sanctionId: voided.sanctionId, at: new Date() });
+
+  const { ends, seats } = await playDuel(instance, players, [
+    [clean(3), clean(0)],
+    [clean(3), clean(0)],
+  ]);
+
+  expect(ends[0].personalBests.wpm).toEqual({
+    previous: results[0].wpm,
+    current: bestOf(ends[0].rounds, seats[0]).wpm,
+  });
+});
