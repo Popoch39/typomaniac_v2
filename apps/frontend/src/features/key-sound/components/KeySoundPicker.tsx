@@ -1,12 +1,7 @@
 import { Keycap } from "../../../shared/components/Keycap.tsx";
 import { cn } from "../../../shared/lib/utils.ts";
+import { KEY_SOUND_OPTIONS } from "../picker/keySoundOptions.ts";
 import type { KeySound } from "../preference/keySoundPreference.ts";
-
-// Brown is the only Key sound with samples so far; the others join the list once theirs are added.
-const OPTIONS: readonly { value: KeySound; label: string }[] = [
-  { value: "brown", label: "Brown" },
-  { value: "none", label: "None" },
-];
 
 interface KeySoundPickerProps {
   chosen: KeySound;
@@ -21,7 +16,7 @@ export function KeySoundPicker({ chosen, onChoose }: KeySoundPickerProps) {
         Key sound
       </span>
       <div className="flex flex-wrap items-center gap-2.5 pb-1.5">
-        {OPTIONS.map((option) => (
+        {KEY_SOUND_OPTIONS.map((option) => (
           <Keycap
             key={option.value}
             size="sm"
