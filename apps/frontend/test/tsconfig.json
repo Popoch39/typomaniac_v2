@@ -40,6 +40,7 @@
     "../src/features/challenge/clock",
     "../src/features/challenge/outcome",
     "../src/features/fair-play/notice",
+    "../src/features/key-sound/picker",
     "../src/features/key-sound/preference",
     "../src/features/key-sound/sound",
     "../src/features/key-sound/store",
