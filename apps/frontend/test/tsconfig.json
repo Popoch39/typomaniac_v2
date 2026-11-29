@@ -73,6 +73,7 @@
     "../src/shared/api/describeApiError.ts",
     "../src/shared/api/queryClient.ts",
     "../src/shared/api/readStage.ts",
+    "../src/shared/avatar",
     "../src/shared/lib/formatClock.ts",
     "../src/shared/lib/lpBarCells.ts",
     "../src/shared/lib/reconnectDelay.ts",

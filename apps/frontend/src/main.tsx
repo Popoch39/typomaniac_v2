@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { meQueryOptions } from "./features/auth/api/meQueryOptions.ts";
 import { setChallengeDuelNavigation } from "./features/challenge/store/useChallengeStore.ts";
 import { followSignedInPlayer } from "./features/online/session/followSignedInPlayer.ts";
 import { setQueueDuelNavigation } from "./features/queue/store/useQueueStore.ts";
@@ -16,6 +17,12 @@ const goToDuel = (duelId: string) =>
 setChallengeDuelNavigation(goToDuel);
 setQueueDuelNavigation(goToDuel);
 
+// The matched routes' code downloads while the fonts load, rather than once the first render asks for it.
+const [matchedRoutes] = router.getMatchedRoutes(router.state.location.pathname);
+for (const route of matchedRoutes) void router.loadRouteChunk(route);
+// Who is visiting shapes every page (the sidebar's foot, the Leaderboard's skeleton): asked while the
+// fonts load, they are known by the first render, rather than resizing a skeleton already on screen.
+void queryClient.prefetchQuery(meQueryOptions());
 await waitForFonts();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
