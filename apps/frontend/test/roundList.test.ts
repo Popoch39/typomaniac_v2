@@ -14,8 +14,8 @@ test("each finished Round is listed with its pip and both Points, the Participan
   ];
 
   expect(roundList(rounds, pips)).toEqual([
-    { number: 1, state: "won", label: "Round 1 won by kaelen", points: "931 – 857" },
-    { number: 2, state: "lost", label: "Round 2 won by vexwyrm", points: "812 – 905" },
+    { number: 1, state: "won", label: "Round 1 won by kaelen", points: [931, 857] },
+    { number: 2, state: "lost", label: "Round 2 won by vexwyrm", points: [812, 905] },
   ]);
 });
 

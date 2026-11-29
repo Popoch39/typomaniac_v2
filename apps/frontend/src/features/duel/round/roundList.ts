@@ -5,7 +5,7 @@ export type RoundListEntry = {
   readonly state: RoundPipState;
   readonly label: string;
   /** Both Points, the Participant's own first. */
-  readonly points: string;
+  readonly points: readonly [number, number];
 };
 
 type ListedRound = {
@@ -23,6 +23,6 @@ export function roundList(
     number,
     state: pips[number - 1]?.state ?? "upcoming",
     label: pips[number - 1]?.label ?? "",
-    points: sides.map((side) => side.points).join(" – "),
+    points: [sides[0]?.points ?? 0, sides[1]?.points ?? 0],
   }));
 }
