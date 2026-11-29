@@ -44,11 +44,13 @@ test("a Player chooses their Nickname and reads it back with the case they typed
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ id: player.id, nickname: "Ada_Lovelace-1815" });
   expect(await readProfile(cookie)).toEqual({
-    id: player.id,
-    nickname: "Ada_Lovelace-1815",
-    avatarUrl: null,
-    ornament: unrankedPlate,
-    isAdministrator: false,
+    player: {
+      id: player.id,
+      nickname: "Ada_Lovelace-1815",
+      avatarUrl: null,
+      ornament: unrankedPlate,
+      isAdministrator: false,
+    },
   });
 });
 
@@ -75,11 +77,13 @@ test.each([
   expect(response.status).toBe(422);
   expect(await response.json()).toEqual({ code: "NICKNAME_INVALID" });
   expect(await readProfile(cookie)).toEqual({
-    id: player.id,
-    nickname: null,
-    avatarUrl: null,
-    ornament: unrankedPlate,
-    isAdministrator: false,
+    player: {
+      id: player.id,
+      nickname: null,
+      avatarUrl: null,
+      ornament: unrankedPlate,
+      isAdministrator: false,
+    },
   });
 });
 
@@ -116,11 +120,13 @@ test.each(["admin", "Admin", "TYPOMANIAC", "Guest", "nUlL", "mod"])(
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ code: "NICKNAME_RESERVED" });
     expect(await readProfile(cookie)).toEqual({
-      id: player.id,
-      nickname: null,
-      avatarUrl: null,
-      ornament: unrankedPlate,
-      isAdministrator: false,
+      player: {
+        id: player.id,
+        nickname: null,
+        avatarUrl: null,
+        ornament: unrankedPlate,
+        isAdministrator: false,
+      },
     });
   },
 );
@@ -137,18 +143,22 @@ test("a Nickname already taken by another Player is refused, whatever the case",
     expect(await response.json()).toEqual({ code: "NICKNAME_TAKEN" });
   }
   expect(await readProfile(second.cookie)).toEqual({
-    id: second.player.id,
-    nickname: null,
-    avatarUrl: null,
-    ornament: unrankedPlate,
-    isAdministrator: false,
+    player: {
+      id: second.player.id,
+      nickname: null,
+      avatarUrl: null,
+      ornament: unrankedPlate,
+      isAdministrator: false,
+    },
   });
   expect(await readProfile(first.cookie)).toEqual({
-    id: first.player.id,
-    nickname: "Hopper",
-    avatarUrl: null,
-    ornament: unrankedPlate,
-    isAdministrator: false,
+    player: {
+      id: first.player.id,
+      nickname: "Hopper",
+      avatarUrl: null,
+      ornament: unrankedPlate,
+      isAdministrator: false,
+    },
   });
 });
 
@@ -175,20 +185,24 @@ test("a Player changes their Nickname, which frees the old one for another Playe
 
   expect(changed.status).toBe(200);
   expect(await readProfile(first.cookie)).toEqual({
-    id: first.player.id,
-    nickname: "Hedy",
-    avatarUrl: null,
-    ornament: unrankedPlate,
-    isAdministrator: false,
+    player: {
+      id: first.player.id,
+      nickname: "Hedy",
+      avatarUrl: null,
+      ornament: unrankedPlate,
+      isAdministrator: false,
+    },
   });
   const taken = await chooseNickname("lamarr", second.cookie);
   expect(taken.status).toBe(200);
   expect(await readProfile(second.cookie)).toEqual({
-    id: second.player.id,
-    nickname: "lamarr",
-    avatarUrl: null,
-    ornament: unrankedPlate,
-    isAdministrator: false,
+    player: {
+      id: second.player.id,
+      nickname: "lamarr",
+      avatarUrl: null,
+      ornament: unrankedPlate,
+      isAdministrator: false,
+    },
   });
 });
 
@@ -200,11 +214,13 @@ test("a Player takes their own Nickname again with another case", async () => {
 
   expect(response.status).toBe(200);
   expect(await readProfile(cookie)).toEqual({
-    id: player.id,
-    nickname: "JohnSon",
-    avatarUrl: null,
-    ornament: unrankedPlate,
-    isAdministrator: false,
+    player: {
+      id: player.id,
+      nickname: "JohnSon",
+      avatarUrl: null,
+      ornament: unrankedPlate,
+      isAdministrator: false,
+    },
   });
 });
 
@@ -221,11 +237,13 @@ test("Better Auth's own routes cannot set the Nickname", async () => {
 
   expect(response.status).toBe(400);
   expect(await readProfile(cookie)).toEqual({
-    id: player.id,
-    nickname: null,
-    avatarUrl: null,
-    ornament: unrankedPlate,
-    isAdministrator: false,
+    player: {
+      id: player.id,
+      nickname: null,
+      avatarUrl: null,
+      ornament: unrankedPlate,
+      isAdministrator: false,
+    },
   });
 });
 

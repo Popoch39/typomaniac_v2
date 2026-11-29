@@ -58,6 +58,13 @@ export const createProtection = (auth: Auth, rateLimiter: RateLimiter) => {
         if (refused) return refused;
       },
     },
+    // Anyone, never refused: the Player when signed in, `null` otherwise. For a read whose answer to anyone
+    // else is "nobody", which a Guest's every page load makes and should not see fail.
+    maybeSignedIn: {
+      async derive({ request: { headers } }) {
+        return { player: (await auth.api.getSession({ headers }))?.user ?? null };
+      },
+    },
     signedIn: {
       async derive({ request: { headers } }) {
         const found = await findSession(headers);

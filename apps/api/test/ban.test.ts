@@ -82,7 +82,9 @@ test("banning a Player ends their sessions: their next request is that of a Gues
 
   expect(await ban(player.id)).toBe("banned");
 
-  expect((await fetch(`${origin}/api/me`, { headers: { cookie } })).status).toBe(401);
+  expect(await (await fetch(`${origin}/api/me`, { headers: { cookie } })).json()).toEqual({
+    player: null,
+  });
 });
 
 const cookieHeader = (response: Response) =>

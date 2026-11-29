@@ -39,7 +39,7 @@ test("a dev sign-in gives a session to a Dev Player who already has their Nickna
     new Request("http://localhost/api/me", { headers: { cookie: cookie ?? "" } }),
   );
   expect(me.status).toBe(200);
-  expect(await me.json()).toMatchObject({ nickname: "dev_alice" });
+  expect(await me.json()).toMatchObject({ player: { nickname: "dev_alice" } });
 });
 
 test("signing in again as the same Dev Player finds them rather than creating another", async () => {

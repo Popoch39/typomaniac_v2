@@ -20,10 +20,10 @@ afterAll(async () => {
 const auth = createTestAuth(testDb.db);
 const app = createApp(testDb.db, auth, testRedis.redis, getLogger("api"));
 
-test("a Guest asking for their profile is told they are not signed in", async () => {
+test("a Guest asking for their profile is answered that nobody is signed in, without a failure", async () => {
   const response = await app.handle(new Request("http://localhost/api/me"));
-  expect(response.status).toBe(401);
-  expect(await response.json()).toEqual({ code: "UNAUTHORIZED" });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ player: null });
 });
 
 test("a session cookie that Better Auth did not sign is refused", async () => {
@@ -35,7 +35,8 @@ test("a session cookie that Better Auth did not sign is refused", async () => {
     const response = await app.handle(
       new Request("http://localhost/api/me", { headers: { cookie: forged } }),
     );
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ player: null });
   }
 });
 
@@ -65,11 +66,13 @@ test("a Player with no Nickname reads their own profile, without their email", a
 
   expect(response.status).toBe(200);
   expect(await response.clone().json()).toEqual({
-    id: player.id,
-    nickname: null,
-    avatarUrl: null,
-    ornament: { tier: "unranked", division: null },
-    isAdministrator: false,
+    player: {
+      id: player.id,
+      nickname: null,
+      avatarUrl: null,
+      ornament: { tier: "unranked", division: null },
+      isAdministrator: false,
+    },
   });
   expect(await response.text()).not.toContain("ada@example.com");
 });
@@ -83,7 +86,9 @@ test("a Player whose provider gave a picture reads it as their Avatar", async ()
   );
 
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({ id: player.id, nickname: null, avatarUrl: image });
+  expect(await response.json()).toMatchObject({
+    player: { id: player.id, nickname: null, avatarUrl: image },
+  });
 });
 
 test("a new Player wears the Unranked plate", async () => {
@@ -94,7 +99,9 @@ test("a new Player wears the Unranked plate", async () => {
   );
 
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({ ornament: { tier: "unranked", division: null } });
+  expect(await response.json()).toMatchObject({
+    player: { ornament: { tier: "unranked", division: null } },
+  });
 });
 
 test("a ranked Player wears the Ornament of their Tier, with their Division", async () => {
@@ -110,7 +117,9 @@ test("a ranked Player wears the Ornament of their Tier, with their Division", as
   );
 
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({ ornament: { tier: "gold", division: 2 } });
+  expect(await response.json()).toMatchObject({
+    player: { ornament: { tier: "gold", division: 2 } },
+  });
 });
 
 test("the administrator reads their mark, so the administration page is linked for them alone", async () => {
@@ -122,5 +131,5 @@ test("the administrator reads their mark, so the administration page is linked f
   );
 
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({ id: player.id, isAdministrator: true });
+  expect(await response.json()).toMatchObject({ player: { id: player.id, isAdministrator: true } });
 });

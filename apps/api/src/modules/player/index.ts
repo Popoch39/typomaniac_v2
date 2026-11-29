@@ -9,15 +9,22 @@ import { isReservedNickname, readPublicPlayer, saveNickname } from "./service.ts
 export const createPlayerRoutes = (db: Db, protection: Protection, rateLimiter: RateLimiter) =>
   new Elysia({ prefix: "/api" })
     .use(protection)
-    .get("/me", { signedIn: true }, async ({ player }) => ({
-      id: player.id,
-      nickname: player.nickname ?? null,
-      // The picture Better Auth stored from the provider at creation, loaded straight from its CDN.
-      avatarUrl: player.image ?? null,
-      ornament: (await readWornOrnaments(db, [player.id])).get(player.id) ?? null,
-      // Only says whether to link the administration page: every administration route checks the mark
-      // again on the server.
-      isAdministrator: player.isAdministrator === true,
+    // `player` is `null` for anyone not signed in: a Guest has no profile, which is no failure. Wrapped
+    // rather than a bare `null`, which would go out as an empty body.
+    .get("/me", { maybeSignedIn: true }, async ({ player }) => ({
+      player:
+        player === null
+          ? null
+          : {
+              id: player.id,
+              nickname: player.nickname ?? null,
+              // The picture Better Auth stored from the provider at creation, loaded straight from its CDN.
+              avatarUrl: player.image ?? null,
+              ornament: (await readWornOrnaments(db, [player.id])).get(player.id) ?? null,
+              // Only says whether to link the administration page: every administration route checks the mark
+              // again on the server.
+              isAdministrator: player.isAdministrator === true,
+            },
     }))
     .put(
       "/me/nickname",

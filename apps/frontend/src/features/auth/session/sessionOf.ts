@@ -1,6 +1,8 @@
 import type { apiClient } from "../../../shared/api/apiClient.ts";
 
-export type SignedInPlayer = NonNullable<Awaited<ReturnType<typeof apiClient.api.me.get>>["data"]>;
+export type SignedInPlayer = NonNullable<
+  NonNullable<Awaited<ReturnType<typeof apiClient.api.me.get>>["data"]>["player"]
+>;
 
 /**
  * Who is visiting, read once for every page. A Player without a Nickname is signed in but cannot yet

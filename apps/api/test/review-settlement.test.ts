@@ -243,7 +243,7 @@ test("settling a Review by banning applies a Ban with cause Review, which ends t
   const me = await app.handle(
     new Request("http://localhost/api/me", { headers: { cookie: suspect.cookie } }),
   );
-  expect(me.status).toBe(401);
+  expect(await me.json()).toEqual({ player: null });
 });
 
 test("a settled Review cannot be settled again: REVIEW_ALREADY_SETTLED, and nothing more is applied", async () => {

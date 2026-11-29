@@ -148,7 +148,9 @@ test("a Player pins the Ornament of a Tier they reached, and wears it without it
     peakTier: "gold",
     worn: { tier: "silver", division: null },
   });
-  expect(await readProfile(cookie)).toMatchObject({ ornament: { tier: "silver", division: null } });
+  expect(await readProfile(cookie)).toMatchObject({
+    player: { ornament: { tier: "silver", division: null } },
+  });
 });
 
 test("a Player without a Peak Tier may wear None, the Unranked plate, or Auto again", async () => {
@@ -156,12 +158,14 @@ test("a Player without a Peak Tier may wear None, the Unranked plate, or Auto ag
 
   const none = await chooseOrnament("none", cookie);
   expect(none.status).toBe(200);
-  expect(await readProfile(cookie)).toMatchObject({ ornament: null });
+  expect(await readProfile(cookie)).toMatchObject({ player: { ornament: null } });
 
   const unranked = await chooseOrnament("unranked", cookie);
   expect(unranked.status).toBe(200);
   expect(await readProfile(cookie)).toMatchObject({
-    ornament: { tier: "unranked", division: null },
+    player: {
+      ornament: { tier: "unranked", division: null },
+    },
   });
 
   const auto = await chooseOrnament("auto", cookie);
@@ -233,6 +237,8 @@ test("after a demotion, the Ornament of the former Tier can still be pinned", as
 
   expect(response.status).toBe(200);
   expect(await readProfile(cookie)).toMatchObject({
-    ornament: { tier: "platinum", division: null },
+    player: {
+      ornament: { tier: "platinum", division: null },
+    },
   });
 });
