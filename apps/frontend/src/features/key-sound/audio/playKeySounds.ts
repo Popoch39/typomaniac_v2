@@ -7,9 +7,9 @@ import { loadKeySound, webAudioKeySoundOutput } from "./webAudioKeySoundOutput.t
  * is loaded as the app loads and again whenever the player chooses another.
  */
 export function playKeySounds() {
-  loadKeySound(useKeySoundStore.getState().keySound);
+  void loadKeySound(useKeySoundStore.getState().keySound);
   useKeySoundStore.subscribe(({ keySound }, previous) => {
-    if (keySound !== previous.keySound) loadKeySound(keySound);
+    if (keySound !== previous.keySound) void loadKeySound(keySound);
   });
   playGameKeySounds(webAudioKeySoundOutput, useKeySoundStore);
 }
