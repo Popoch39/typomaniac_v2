@@ -11,7 +11,7 @@ const TONES: Readonly<Record<LpTone, string>> = {
 };
 
 export function DuelRankedEnd() {
-  const { isRanked, block, isLpSweepHeld } = useDuelRankedEnd();
+  const { isRanked, block, isEndHeld } = useDuelRankedEnd();
   if (!isRanked) return null;
 
   return (
@@ -45,7 +45,7 @@ export function DuelRankedEnd() {
             lp={block.progress.lp}
             from={block.progress.from}
             next={block.progress.next}
-            isSweepHeld={isLpSweepHeld}
+            isSweepHeld={isEndHeld}
           />
         )}
         {block?.placement && <p className="m-0 type-status text-ink-subtle">{block.placement}</p>}

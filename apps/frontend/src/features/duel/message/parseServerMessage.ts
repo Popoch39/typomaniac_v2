@@ -1,4 +1,4 @@
-import type { ServerMessage } from "@repo/duel-engine";
+import { PERSONAL_BEST_MEASURES, type ServerMessage } from "@repo/duel-engine";
 import { isTierChoice } from "@repo/ranked-engine";
 
 /** Whether a value read from JSON has the expected shape. */
@@ -140,11 +140,12 @@ const FIELDS: Record<ServerMessage["type"], Record<string, Check>> = {
     // `null` for a Custom Duel, but never left out.
     ranked: (ranked) => ranked !== undefined && isNullOr(isPairOf(isRankedEnd))(ranked),
     personalBests: (personalBests) =>
-      hasFields(personalBests, {
-        wpm: isBeatenPersonalBest,
-        points: isBeatenPersonalBest,
-        accuracy: isBeatenPersonalBest,
-      }),
+      hasFields(
+        personalBests,
+        Object.fromEntries(
+          PERSONAL_BEST_MEASURES.map((measure) => [measure, isBeatenPersonalBest]),
+        ),
+      ),
   },
 };
 

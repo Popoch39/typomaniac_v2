@@ -1,4 +1,8 @@
-import type { BeatenPersonalBests } from "@repo/duel-engine";
+import {
+  type BeatenPersonalBests,
+  PERSONAL_BEST_MEASURES,
+  type PersonalBestMeasure,
+} from "@repo/duel-engine";
 import { percent, whole } from "../round/roundTable.ts";
 
 export type PersonalBestLine = {
@@ -7,18 +11,22 @@ export type PersonalBestLine = {
   readonly current: string;
 };
 
-// In the order the card lists them, each shown as the Duel overview shows it.
-const MEASURES = [
-  { key: "wpm", measure: "WPM", format: String },
-  { key: "points", measure: "Points", format: String },
-  { key: "accuracy", measure: "Accuracy", format: percent },
-] as const;
+// Each shown as the Duel overview shows it.
+const MEASURES: Record<
+  PersonalBestMeasure,
+  { readonly measure: PersonalBestLine["measure"]; readonly format: (value: number) => string }
+> = {
+  wpm: { measure: "WPM", format: String },
+  points: { measure: "Points", format: String },
+  accuracy: { measure: "Accuracy", format: percent },
+};
 
 /** The lines of the Personal best card: one per measure beaten, none when nothing was beaten. */
 export function personalBestLines(beaten: BeatenPersonalBests): readonly PersonalBestLine[] {
-  return MEASURES.flatMap(({ key, measure, format }) => {
+  return PERSONAL_BEST_MEASURES.flatMap((key) => {
     const personalBest = beaten[key];
     if (personalBest === undefined) return [];
+    const { measure, format } = MEASURES[key];
     const { previous, current } = personalBest;
     return [{ measure, previous: format(whole(previous)), current: format(whole(current)) }];
   });

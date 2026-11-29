@@ -1,12 +1,9 @@
 import { StrokeIcon } from "../../../shared/components/StrokeIcon.tsx";
-import type { CustomPropertyStyle } from "../../../shared/lib/customPropertyStyle.ts";
-import type { PersonalBestLine } from "../personal-best/personalBestLines.ts";
+import type { PersonalBestCardLine } from "../hooks/useDuelPersonalBest.ts";
 import { DuelPersonalBestCounter } from "./DuelPersonalBestCounter.tsx";
 
 interface DuelPersonalBestLineProps {
-  line: PersonalBestLine & {
-    reels: readonly { glyphs: readonly string[]; style: CustomPropertyStyle }[];
-  };
+  line: PersonalBestCardLine;
 }
 
 export function DuelPersonalBestLine({ line }: DuelPersonalBestLineProps) {

@@ -7,10 +7,11 @@ export function DuelPersonalBestCard() {
   if (!isShown) return null;
 
   return (
-    // Out of the flow, anchored on the actions: it keeps no room while absent and moves nothing as it
-    // comes. From lg, a column beside the Standing block, whose right holds it; below, too narrow for
-    // that, a row under the actions. Phones show their full-screen message instead.
-    <div className="absolute top-[calc(100%+1.25rem)] left-1/2 w-max -translate-x-1/2 text-left max-md:hidden lg:top-auto lg:bottom-0 lg:left-[calc(50%+14.5rem)] lg:translate-x-0">
+    // Out of the flow, anchored on the actions: it moves nothing as it comes. From lg, a column beside
+    // the Standing block, whose right holds it; below, too narrow for that, one row whatever the
+    // number of lines, in the strip kept for it under the actions. Phones show their full-screen
+    // message instead.
+    <div className="absolute bottom-0 left-1/2 w-max -translate-x-1/2 text-left max-md:hidden lg:left-[calc(50%+14.5rem)] lg:translate-x-0">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-3xl border-3 border-action opacity-0 personal-best-ring motion-reduce:hidden"

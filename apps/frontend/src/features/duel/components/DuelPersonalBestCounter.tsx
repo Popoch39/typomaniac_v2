@@ -1,7 +1,7 @@
-import type { CustomPropertyStyle } from "../../../shared/lib/customPropertyStyle.ts";
+import type { CounterReel } from "../hooks/useDuelPersonalBest.ts";
 
 interface DuelPersonalBestCounterProps {
-  reels: readonly { glyphs: readonly string[]; style: CustomPropertyStyle }[];
+  reels: readonly CounterReel[];
 }
 
 /** The new Personal best on a score counter, each place a reel rolling up from the previous value. */
