@@ -14,7 +14,7 @@ export {
   START_WINDOW_MS,
   TIMESTAMP_TOLERANCE_MS,
 } from "./constants.ts";
-export { VIOLATION_CLOSE_REASON } from "./messages.ts";
+export { PERSONAL_BEST_MEASURES, VIOLATION_CLOSE_REASON } from "./messages.ts";
 export type {
   BeatenPersonalBest,
   BeatenPersonalBests,
@@ -22,6 +22,7 @@ export type {
   ClientMessage,
   FinishedRound,
   Participant,
+  PersonalBestMeasure,
   RankedEnd,
   Seat,
   ServerMessage,

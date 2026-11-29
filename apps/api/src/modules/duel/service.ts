@@ -14,6 +14,9 @@ import {
   type Outcome,
   opponentSeat,
   type Participant,
+  PERSONAL_BEST_MEASURES,
+  type PersonalBestMeasure,
+  type PointsMeasures,
   type RankedEnd,
   type Seat,
   type ServerMessage,
@@ -804,36 +807,29 @@ const readRankedEnds = async (tx: Transaction, duelId: string) => {
   return [first, second] as const;
 };
 
-/** What a Personal best is judged on in a saved Game. */
-type SavedMeasures = {
-  readonly wpm: number;
-  readonly accuracy: number;
-  readonly multiplier: number;
-};
-
-const PERSONAL_BEST_MEASURES = ["wpm", "points", "accuracy"] as const;
-
-// A Game's Result is saved as a JSON string inside the jsonb column, unwrapped before it is read.
-const savedMeasure = (name: "wpm" | "accuracy") =>
+// Read from the Result inside the database, so that its histories and key timings never leave it.
+// The driver saves a jsonb value as a JSON string holding the document: `#>> '{}'` unwraps it (and
+// leaves a document stored as such unchanged) before its measure is read.
+export const resultMeasure = (name: "wpm" | "rawWpm" | "accuracy" | "consistency") =>
   sql<number>`((${duelGame.result} #>> '{}')::jsonb ->> ${name})::float8`.mapWith(Number);
 
-const measureOf = (game: SavedMeasures, measure: (typeof PERSONAL_BEST_MEASURES)[number]) =>
+const measureOf = (game: PointsMeasures, measure: PersonalBestMeasure) =>
   measure === "points" ? getPoints(game) : game[measure];
 
-// A measure is beaten only against a previous value: a Player's first Duel beats nothing.
+// A measure is beaten only against a previous value: a Player's first Duel beats nothing. Both are
+// compared whole, as the Duel overview shows them, so that the card never tells of a Personal best
+// that reads the same before and after.
 const beatenPersonalBests = (
-  before: readonly SavedMeasures[],
-  during: readonly SavedMeasures[],
+  before: readonly PointsMeasures[],
+  during: readonly PointsMeasures[],
 ): BeatenPersonalBests => {
-  const bestOf = (
-    games: readonly SavedMeasures[],
-    measure: (typeof PERSONAL_BEST_MEASURES)[number],
-  ) => (games.length === 0 ? null : Math.max(...games.map((game) => measureOf(game, measure))));
+  const bestOf = (games: readonly PointsMeasures[], measure: PersonalBestMeasure) =>
+    games.length === 0 ? null : Math.max(...games.map((game) => measureOf(game, measure)));
   return Object.fromEntries(
     PERSONAL_BEST_MEASURES.flatMap((measure) => {
       const previous = bestOf(before, measure);
       const current = bestOf(during, measure);
-      return previous !== null && current !== null && current > previous
+      return previous !== null && current !== null && Math.round(current) > Math.round(previous)
         ? [[measure, { previous, current }]]
         : [];
     }),
@@ -857,8 +853,8 @@ const readBeatenPersonalBests = async (db: Db, duelId: string) => {
     const games = await db
       .select({
         duelId: duelGame.duelId,
-        wpm: savedMeasure("wpm"),
-        accuracy: savedMeasure("accuracy"),
+        wpm: resultMeasure("wpm"),
+        accuracy: resultMeasure("accuracy"),
         multiplier: duelGame.multiplier,
       })
       .from(duelGame)
@@ -887,7 +883,7 @@ const readBeatenPersonalBests = async (db: Db, duelId: string) => {
       games.filter((game) => game.duelId === duelId),
     );
   };
-  return [await readFor(0), await readFor(1)] as const;
+  return Promise.all([readFor(0), readFor(1)]);
 };
 
 /** Records a Violation refused in a ranked Duel, at the instant it is recorded. */

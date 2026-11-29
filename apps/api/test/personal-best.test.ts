@@ -205,6 +205,54 @@ test("a Duel that only equals a Personal best beats nothing", async () => {
   expect(ends[0].personalBests).toEqual({});
 });
 
+test("a Game above the Personal best on WPM or Accuracy by less than the Duel overview shows beats nothing", async () => {
+  const instance = await startQuickInstance();
+  // The first letter gives the same Game in every Duel: one played here tells what the next reaches.
+  const reached = await playDuel(
+    instance,
+    [await signIn(instance), await signIn(instance)],
+    [
+      [firstLetter, clean(0)],
+      [firstLetter, clean(0)],
+    ],
+  );
+  const game = reached.ends[0].rounds[0]?.results[reached.seats[0]];
+  if (!game) throw new Error("The first Duel has no Game");
+  const players = [await signIn(instance), await signIn(instance)] as const;
+  // Just under the Game the next Duel reaches, on WPM and Accuracy, but shown the same.
+  const under = { ...game, wpm: game.wpm - 0.2, accuracy: game.accuracy - 0.2 };
+  expect([Math.round(under.wpm), Math.round(under.accuracy)]).toEqual([
+    Math.round(game.wpm),
+    Math.round(game.accuracy),
+  ]);
+  await saveDuel(testDb.db, crypto.randomUUID(), {
+    kind: "custom",
+    playerIds: [players[0].id, players[1].id],
+    outcomes: ["win", "loss"],
+    rounds: [
+      {
+        number: 1,
+        words: RANKED_WORDS,
+        startAt: Date.now() - 30_000,
+        endedAt: Date.now(),
+        journals: [[], []],
+        results: [under, rankedResult(0)],
+        multipliers: [1, 1],
+        outcomes: ["win", "loss"],
+      },
+    ],
+  });
+
+  const { ends } = await playDuel(instance, players, [
+    [firstLetter, clean(0)],
+    [firstLetter, clean(0)],
+  ]);
+
+  // Points are whole already: halving the WPM of so short a Game does change them.
+  expect(ends[0].personalBests.wpm).toBeUndefined();
+  expect(ends[0].personalBests.accuracy).toBeUndefined();
+});
+
 test("a Guest is told no Personal best, and the Player facing them is still told theirs", async () => {
   const instance = await startQuickInstance();
   const player = await signIn(instance);

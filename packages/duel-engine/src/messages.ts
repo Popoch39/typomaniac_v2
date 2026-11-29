@@ -51,12 +51,13 @@ export type RankedEnd = {
 /** A Personal best beaten in a Duel: as it stood before the Duel, and the best the Duel reached. */
 export type BeatenPersonalBest = { readonly previous: number; readonly current: number };
 
+/** The measures a Personal best is kept for, in the order the end of a Duel lists them. */
+export const PERSONAL_BEST_MEASURES = ["wpm", "points", "accuracy"] as const;
+
+export type PersonalBestMeasure = (typeof PERSONAL_BEST_MEASURES)[number];
+
 /** The Personal bests a Player beat in a Duel, by measure; a measure not beaten is left out. */
-export type BeatenPersonalBests = {
-  readonly wpm?: BeatenPersonalBest;
-  readonly points?: BeatenPersonalBest;
-  readonly accuracy?: BeatenPersonalBest;
-};
+export type BeatenPersonalBests = { readonly [M in PersonalBestMeasure]?: BeatenPersonalBest };
 
 /**
  * What the browser tells of how one Game was typed, cheap to read and as cheap to forge: a hint
