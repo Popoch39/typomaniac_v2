@@ -1,8 +1,6 @@
 import type { PairingSide } from "@repo/matchmaking-engine";
 import { rankName } from "../../ranked/standing/rankName.ts";
-
-/** What this browser lets the site do with notifications, `unsupported` when it has none. */
-export type NotificationAccess = NotificationPermission | "unsupported";
+import type { NotificationAccess } from "../offer/isNotificationOfferDue.ts";
 
 const isSupported = () => typeof Notification !== "undefined";
 

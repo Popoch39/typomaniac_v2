@@ -56,3 +56,22 @@ test.each([
   expect(store.getState().sound).toBe(true);
   expect(store.getState().notification).toBe(true);
 });
+
+test("a Not now to the notification offer is remembered with its instant, after a reload too", () => {
+  const storage = memoryStorage();
+  const before = createPairingAlertStore(() => storage);
+  expect(before.getState().notificationOfferDeclinedAt).toBeNull();
+
+  before.getState().declineNotificationOffer(1_000);
+
+  expect(createPairingAlertStore(() => storage).getState().notificationOfferDeclinedAt).toBe(1_000);
+});
+
+test("an unreadable Not now instant is read back as never declined", () => {
+  const storage = memoryStorage();
+  storage.setItem("pairing-alert", '{"state":{"notificationOfferDeclinedAt":"soon"},"version":0}');
+
+  const store = createPairingAlertStore(() => storage);
+
+  expect(store.getState().notificationOfferDeclinedAt).toBeNull();
+});

@@ -7,7 +7,10 @@ import { pairingAlertTitle } from "./pairingAlertTitle.ts";
 export type PairingAlertOutput = {
   /** Readies the sound on the gesture that enters the Queue, so that a hidden tab can play it. */
   readonly prepare: () => void;
-  readonly askNotificationAccess: () => void;
+  /** Offers the Player notifications, before the browser asks for its permission. */
+  readonly offerNotifications: () => void;
+  /** Takes the offer down, so that it never covers a Pairing's prompt. */
+  readonly withdrawNotificationOffer: () => void;
   readonly chime: () => void;
   readonly notify: (opponent: PairingSide) => void;
   /** Closes the notification of a Pairing that is over. */
@@ -60,16 +63,17 @@ export function followPairings(
   const raise = (phase: QueuePhase) => {
     const shown = shownQueuePhase(phase);
     if (shown.kind !== "proposed") return;
+    output.withdrawNotificationOffer();
     const { sound, notification } = preference.getState();
     if (sound) output.chime();
     if (notification && !page.isSeen()) output.notify(shown.players.opponent);
   };
 
-  // Entering is the Player's own gesture: the only moment the browser lets sound be readied and a
-  // permission be asked.
+  // Entering is the Player's own gesture: the moment the browser lets sound be readied, and the one
+  // at which notifications make sense to offer.
   const enter = () => {
     output.prepare();
-    if (preference.getState().notification) output.askNotificationAccess();
+    if (preference.getState().notification) output.offerNotifications();
   };
 
   const stopQueue = queue.subscribe(({ phase }, previous) => {

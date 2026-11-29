@@ -2,6 +2,7 @@ import { Outlet } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { SidebarInset, SidebarProvider } from "../../../shared/components/ui/sidebar.tsx";
 import { TooltipProvider } from "../../../shared/components/ui/tooltip.tsx";
+import { NotificationOfferDialog } from "../../pairing-alert/components/NotificationOfferDialog.tsx";
 import { useSidebarOpen } from "../hooks/useSidebarOpen.ts";
 import { ShellCornerStack } from "./ShellCornerStack.tsx";
 import { ShellSidebar } from "./ShellSidebar.tsx";
@@ -26,6 +27,7 @@ export function ShellLayout() {
         </SidebarInset>
       </SidebarProvider>
       <ShellCornerStack />
+      <NotificationOfferDialog />
     </TooltipProvider>
   );
 }

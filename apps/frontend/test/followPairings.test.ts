@@ -35,7 +35,8 @@ const proposed = (pairingId: string): Extract<QueuePhase, { kind: "proposed" }> 
 let calls: string[] = [];
 const recordingOutput: PairingAlertOutput = {
   prepare: () => void calls.push("prepare"),
-  askNotificationAccess: () => void calls.push("ask"),
+  offerNotifications: () => void calls.push("offer"),
+  withdrawNotificationOffer: () => void calls.push("withdraw offer"),
   chime: () => void calls.push("chime"),
   notify: (opponent) => void calls.push(`notify ${opponent.nickname}`),
   dismiss: () => void calls.push("dismiss"),
@@ -75,7 +76,7 @@ afterEach(() => stop());
 test("a new Pairing chimes in a tab in sight, with no notification", () => {
   go(proposed("pairing-1"));
 
-  expect(calls).toEqual(["chime"]);
+  expect(calls).toEqual(["withdraw offer", "chime"]);
 });
 
 test("the same Pairing proposed again after a reconnect does not chime twice", () => {
@@ -83,7 +84,7 @@ test("the same Pairing proposed again after a reconnect does not chime twice", (
   go({ kind: "reconnecting", held: proposed("pairing-1") });
   go({ ...proposed("pairing-1"), window: { acceptWithinMs: 6_000, receivedAt: 9_000 } }, 9_000);
 
-  expect(calls).toEqual(["chime"]);
+  expect(calls).toEqual(["withdraw offer", "chime"]);
 });
 
 test("a second Pairing after the Opponent declined the first chimes again", () => {
@@ -91,14 +92,14 @@ test("a second Pairing after the Opponent declined the first chimes again", () =
   go({ ...queued, requeued: true });
   go(proposed("pairing-2"));
 
-  expect(calls).toEqual(["chime", "dismiss", "chime"]);
+  expect(calls).toEqual(["withdraw offer", "chime", "dismiss", "withdraw offer", "chime"]);
 });
 
 test("a new Pairing in a hidden tab chimes, notifies with the Opponent and titles the tab", () => {
   setSeen(false);
   go(proposed("pairing-1"), 8_200);
 
-  expect(calls).toEqual(["chime", "notify bob", "title ⚔ Pairing! 7s"]);
+  expect(calls).toEqual(["withdraw offer", "chime", "notify bob", "title ⚔ Pairing! 7s"]);
 });
 
 test("the tab's title counts down while hidden and is given back once seen", () => {
@@ -109,6 +110,7 @@ test("the tab's title counts down while hidden and is given back once seen", () 
   setSeen(true);
 
   expect(calls).toEqual([
+    "withdraw offer",
     "chime",
     "notify bob",
     "title ⚔ Pairing! 10s",
@@ -132,13 +134,13 @@ test("the sound and the notification each stay quiet once turned off", () => {
   setSeen(false);
   go(proposed("pairing-1"), 5_000);
 
-  expect(calls).toEqual(["title ⚔ Pairing! 10s"]);
+  expect(calls).toEqual(["withdraw offer", "title ⚔ Pairing! 10s"]);
 });
 
-test("entering the Queue readies the sound and asks to notify, unless notifications are off", () => {
+test("entering the Queue readies the sound and offers notifications, unless they are off", () => {
   go(IDLE_QUEUE);
   go({ kind: "connecting" });
-  expect(calls).toEqual(["prepare", "ask"]);
+  expect(calls).toEqual(["prepare", "offer"]);
 
   calls = [];
   preference.getState().setNotification(false);
