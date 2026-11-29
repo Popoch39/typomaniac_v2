@@ -6,10 +6,10 @@ import { type WpmGridline, wpmGridlines } from "./wpmGridlines.ts";
 
 // The plot inside the chart's 520 × 120 box: room on the left for the WPM labels, under it for the
 // time labels, and above and below the curves for their markers.
-const PLOT = { left: 36, top: 8, width: 472, height: 90 } as const;
+export const PLOT = { left: 36, top: 8, width: 472, height: 90 } as const;
 const TIME_LABEL_EVERY_SECONDS = 10;
 // The time labels' baseline, under the plot.
-const TIME_LABEL_OFFSET = 18;
+export const TIME_LABEL_OFFSET = 18;
 
 type ChartSide = {
   readonly name: string;
@@ -25,6 +25,10 @@ export type DetailsChart = {
   readonly gridlines: readonly WpmGridline[];
   /** Measured from the left of the plot. */
   readonly times: readonly { readonly second: number; readonly x: number }[];
+  /** A label under each Round of a chart that spans several, measured from the left of the plot. */
+  readonly rounds: readonly { readonly label: string; readonly x: number }[];
+  /** Where one Round ends and the next starts, measured from the left of the plot. */
+  readonly dividers: readonly number[];
   readonly timeLabelY: number;
   /** Measured from the top-left corner of the plot. */
   readonly curves: readonly DrawnCurve[];
@@ -52,6 +56,8 @@ export function detailsChart(
       const second = index * TIME_LABEL_EVERY_SECONDS;
       return { second, x: (second * PLOT.width) / seconds };
     }),
+    rounds: [],
+    dividers: [],
     timeLabelY: PLOT.top + PLOT.height + TIME_LABEL_OFFSET,
     curves: drawnCurves(chart),
   };

@@ -3,16 +3,17 @@ import { DuelCaption } from "./DuelCaption.tsx";
 import { DuelWpmCurve } from "./DuelWpmCurve.tsx";
 
 interface DuelRoundChartProps {
-  number: number;
+  /** What the chart spans: a Round, or the whole Duel. */
+  caption: string;
   chart: DetailsChart;
 }
 
-export function DuelRoundChart({ number, chart }: DuelRoundChartProps) {
+export function DuelRoundChart({ caption, chart }: DuelRoundChartProps) {
   const { plot } = chart;
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <DuelCaption>WPM · Round {number}</DuelCaption>
+      <DuelCaption>WPM · {caption}</DuelCaption>
       {/* A fixed height, whatever the width of its column, so the band below never moves. */}
       <svg
         role="img"
@@ -40,6 +41,22 @@ export function DuelRoundChart({ number, chart }: DuelRoundChartProps) {
             <text key={second} x={plot.left + x} y={chart.timeLabelY} textAnchor="middle">
               {second}s
             </text>
+          ))}
+          {chart.rounds.map(({ label, x }) => (
+            <text key={label} x={plot.left + x} y={chart.timeLabelY} textAnchor="middle">
+              {label}
+            </text>
+          ))}
+          {chart.dividers.map((x) => (
+            <line
+              key={x}
+              x1={plot.left + x}
+              y1={plot.top}
+              x2={plot.left + x}
+              y2={plot.top + plot.height}
+              strokeWidth={2}
+              className="stroke-key-face"
+            />
           ))}
         </g>
         <g transform={`translate(${plot.left} ${plot.top})`}>

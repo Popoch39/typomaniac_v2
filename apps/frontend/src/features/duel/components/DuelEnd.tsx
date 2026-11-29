@@ -24,7 +24,7 @@ export function DuelEnd() {
         <DuelRankedEnd />
         <DuelEndActions />
       </section>
-      <DuelRoundDetails />
+      <DuelRoundDetails hasOverview />
       <TierPromotionScene />
     </>
   );

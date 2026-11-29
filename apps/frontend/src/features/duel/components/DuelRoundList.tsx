@@ -1,35 +1,51 @@
-import type { RoundListEntry } from "../round/roundList.ts";
+import { Keycap } from "../../../shared/components/Keycap.tsx";
+import { cn } from "../../../shared/lib/utils.ts";
+import type { DetailsListEntry, DetailsView } from "../hooks/useDuelRoundDetails.ts";
 import { DuelCaption } from "./DuelCaption.tsx";
-import { DuelRoundPip } from "./DuelRoundPip.tsx";
+import { DuelRoundListCells } from "./DuelRoundListCells.tsx";
 
 interface DuelRoundListProps {
-  rounds: readonly RoundListEntry[];
+  entries: readonly DetailsListEntry[];
+  view: DetailsView;
+  /** `null` while the entries are only listed, under the end of a Round. */
+  onChoose: ((view: DetailsView) => void) | null;
 }
 
-// Each Round spans the list's grid as a subgrid, so the dashes of every score line up.
-export function DuelRoundList({ rounds }: DuelRoundListProps) {
+// Each entry spans the list's grid as a subgrid, so the dashes of every score line up.
+const ENTRY = "col-span-5 grid grid-cols-subgrid items-center";
+
+export function DuelRoundList({ entries, view, onChoose }: DuelRoundListProps) {
   return (
     <section className="flex min-w-0 flex-col self-start">
       <DuelCaption className="pb-3">Rounds</DuelCaption>
-      <ol className="m-0 grid list-none grid-cols-[auto_auto_auto_auto_auto] gap-x-3.5 p-0">
-        {rounds.map(({ number, state, label, points: [own, opponent] }) => (
-          <li
-            key={number}
-            className="col-span-5 grid grid-cols-subgrid items-center border-t-2 border-key-face py-2"
-          >
-            <span className="text-sm whitespace-nowrap text-ink-subtle">Round {number}</span>
-            <DuelRoundPip state={state} />
-            <span className="sr-only">{label}, </span>
-            <span className="text-right font-mono text-[15px] font-bold text-action tabular-nums">
-              {own}
-            </span>
-            <span className="font-mono text-[15px] font-bold text-ink-subtle">–</span>
-            <span className="font-mono text-[15px] font-bold text-opponent tabular-nums">
-              {opponent}
-              <span className="sr-only"> Points</span>
-            </span>
-          </li>
-        ))}
+      <ol
+        className={cn(
+          "m-0 grid list-none grid-cols-[auto_auto_auto_auto_auto] gap-x-3.5 p-0",
+          onChoose !== null && "gap-y-2",
+        )}
+      >
+        {entries.map((entry) =>
+          onChoose === null ? (
+            <li key={entry.view} className={`${ENTRY} border-t-2 border-key-face py-2`}>
+              <DuelRoundListCells entry={entry} />
+            </li>
+          ) : (
+            // The key shown stays sunk, as if held down; the entry leaves room below for its edge.
+            <li key={entry.view} className={`${ENTRY} pb-1`}>
+              <Keycap
+                size="sm"
+                aria-pressed={entry.view === view}
+                onClick={() => onChoose(entry.view)}
+                className={cn(
+                  `${ENTRY} justify-items-stretch gap-x-3.5 px-3 font-sans`,
+                  entry.view === view && "keycap-pressed",
+                )}
+              >
+                <DuelRoundListCells entry={entry} />
+              </Keycap>
+            </li>
+          ),
+        )}
       </ol>
     </section>
   );

@@ -52,6 +52,10 @@ _Avoid_: game (reserved for one player's Game), set, heat, match
 The Rounds each Participant has won so far in a Duel, such as 1-0. A drawn Round counts for neither.
 _Avoid_: score alone (which says neither of what nor between whom), sets, Points (reserved for what a Game of a Duel is worth)
 
+**Duel overview**:
+The measures of each Participant over all the Rounds of a Duel, each the average of the Rounds' since every Round lasts as long, with the Points of all their Games added up, shown when the Duel ends.
+_Avoid_: recap, summary, stats, match stats
+
 **Custom Duel**:
 An unrated Duel, created by a Participant and joined through its invite link; Guests may take part.
 _Avoid_: private duel, friendly, lobby, unranked duel

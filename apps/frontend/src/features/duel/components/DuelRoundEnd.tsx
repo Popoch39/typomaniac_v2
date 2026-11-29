@@ -28,7 +28,7 @@ export function DuelRoundEnd() {
         </DuelCaption>
         <DuelNextRound />
       </section>
-      <DuelRoundDetails />
+      <DuelRoundDetails hasOverview={false} />
     </>
   );
 }
