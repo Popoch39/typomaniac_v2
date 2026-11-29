@@ -8,6 +8,7 @@ import { rankLine } from "../rank/rankLine.ts";
 import { useDuelStore } from "../store/useDuelStore.ts";
 import { useDuelLivePoints } from "./useDuelLivePoints.ts";
 import { useDuelParticipants } from "./useDuelParticipants.ts";
+import { useDuelTitle } from "./useDuelTitle.ts";
 
 export type BandSide = {
   /** `false` until the Participant has arrived: their slots are kept, empty. */
@@ -22,11 +23,16 @@ export type BandSide = {
   readonly multiplier: string | null;
   /** The Lead, only on the side of the one who holds it. */
   readonly lead: number | null;
+  /**
+   * The Nickname whose card opens on a press: the Opponent's once the Duel is decided, so that no
+   * press steals the keyboard mid-Round; `null` for the Participant's own side and for a Guest.
+   */
+  readonly cardNickname: string | null;
 };
 
 const asSide = (
   participant: Participant | undefined,
-  rest: Pick<BandSide, "rankLine" | "points" | "multiplier" | "lead">,
+  rest: Pick<BandSide, "rankLine" | "points" | "multiplier" | "lead" | "cardNickname">,
 ): BandSide => ({
   isKnown: participant !== undefined,
   name: participant?.name ?? "",
@@ -47,8 +53,15 @@ export function useDuelBandSides() {
   const rounds = useDuelStore((state) => state.rounds);
   const live = useDuelLivePoints();
   const { self, opponent } = useDuelParticipants();
+  const isDecided = useDuelTitle() !== null;
   if (seat === null) {
-    const unknown = asSide(undefined, { rankLine: null, points: 0, multiplier: null, lead: null });
+    const unknown = asSide(undefined, {
+      rankLine: null,
+      points: 0,
+      multiplier: null,
+      lead: null,
+      cardNickname: null,
+    });
     return { self: unknown, opponent: unknown };
   }
   const isLive = phase === "running";
@@ -65,12 +78,14 @@ export function useDuelBandSides() {
       points: ownPoints,
       multiplier: isLive ? formatMultiplier(live.self.multiplier) : null,
       lead: held?.holder === "self" ? held.points : null,
+      cardNickname: null,
     }),
     opponent: asSide(opponent, {
       rankLine: rankLine(ranks, opponentSeat(seat), opponent?.connected ?? true),
       points: opponentPoints,
       multiplier: isLive ? formatMultiplier(live.opponent.multiplier) : null,
       lead: held?.holder === "opponent" ? held.points : null,
+      cardNickname: isDecided && opponent !== undefined && !opponent.guest ? opponent.name : null,
     }),
   };
 }
