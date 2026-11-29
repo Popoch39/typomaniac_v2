@@ -139,6 +139,10 @@ _Avoid_: input, entry
 The player's physical gesture on a keyboard key, from the moment it goes down to the moment it is released. Unlike a Keystroke, it writes nothing and is not judged: it describes the rhythm of the typing, not its content.
 _Avoid_: press, key stroke
 
+**Key sound**:
+The sound the player's own KeyPresses make while they play a Game, chosen among recordings of mechanical keyboard switches, or none to play silently; an incorrect Keystroke makes an error sound instead. The Opponent's typing is never heard.
+_Avoid_: switch (reserved for the physical key it imitates), sound pack, click sound, typing sound
+
 **Start** (`start`):
 The Event that starts a Game's clock at a shared signal, instead of at the player's first Keystroke.
 _Avoid_: go, launch
