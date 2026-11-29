@@ -263,6 +263,10 @@ _Avoid_: lobby, pool, waiting room, search
 Two queued Players proposed to each other; it becomes a ranked Duel once both accept. The verb is _pair_: the Queue pairs two Players.
 _Avoid_: match, matchup, proposal, invitation
 
+**Pairing alert**:
+What tells a queued Player that a Pairing awaits them, even while Typomaniac is out of sight: a sound, and while its tab is hidden, a browser notification and a changed tab title. It sounds once per Pairing, and accepting still happens in Typomaniac.
+_Avoid_: notification, ping, ready check, match found
+
 ### Fair play
 
 **Violation**:

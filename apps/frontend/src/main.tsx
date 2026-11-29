@@ -6,6 +6,7 @@ import { meQueryOptions } from "./features/auth/api/meQueryOptions.ts";
 import { setChallengeDuelNavigation } from "./features/challenge/store/useChallengeStore.ts";
 import { playKeySounds } from "./features/key-sound/audio/playKeySounds.ts";
 import { followSignedInPlayer } from "./features/online/session/followSignedInPlayer.ts";
+import { alertPairings } from "./features/pairing-alert/browser/alertPairings.ts";
 import { setQueueDuelNavigation } from "./features/queue/store/useQueueStore.ts";
 import "./index.css";
 import { router } from "./router.ts";
@@ -14,6 +15,7 @@ import { waitForFonts } from "./shared/lib/waitForFonts.ts";
 
 followSignedInPlayer();
 playKeySounds();
+alertPairings();
 const goToDuel = (duelId: string) =>
   void router.navigate({ to: "/duel/$duelId", params: { duelId } });
 setChallengeDuelNavigation(goToDuel);
