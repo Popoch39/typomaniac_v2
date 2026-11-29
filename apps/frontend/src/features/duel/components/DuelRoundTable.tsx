@@ -1,4 +1,5 @@
-import type { RoundTableRow } from "../round/roundTable.ts";
+import type { RoundTableRow, RoundTableStanding } from "../round/roundTable.ts";
+import { cn } from "../../../shared/lib/utils.ts";
 
 interface DuelRoundTableProps {
   number: number;
@@ -6,31 +7,44 @@ interface DuelRoundTableProps {
   rows: readonly RoundTableRow[];
 }
 
-const ROW = "grid grid-cols-[110px_56px_56px] items-baseline";
+const standingTones = {
+  ahead: "text-ink",
+  behind: "text-ink-subtle",
+  level: "text-ink-muted",
+} as const satisfies Record<RoundTableStanding, string>;
+
+// Each row spans the table's grid as a subgrid, so the columns line up and size to the names.
+const ROW = "col-span-3 grid grid-cols-subgrid items-baseline";
 
 export function DuelRoundTable({ number, names, rows }: DuelRoundTableProps) {
   return (
-    <table className="flex min-w-0 flex-col gap-1">
-      {/* Each row a grid of its own, so the row groups step aside from the column of rows. */}
+    <table className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-x-6 self-start">
       <thead className="contents">
-        <tr className={`${ROW} pb-1.5 font-mono text-xs font-bold`}>
-          <th className="text-left tracking-[.16em] text-ink-subtle uppercase">Round {number}</th>
+        <tr className={`${ROW} pb-3 font-mono text-xs font-bold`}>
+          <th className="text-left tracking-[.16em] whitespace-nowrap text-ink-subtle uppercase">
+            Round {number}
+          </th>
           <th className="truncate text-right text-action">{names.self}</th>
           <th className="truncate text-right text-opponent">{names.opponent}</th>
         </tr>
       </thead>
       <tbody className="contents">
-        {rows.map(({ label, values: [own, opponent] }) => (
-          <tr key={label} className={`${ROW} py-1.5`}>
+        {rows.map(({ label, values, standings }) => (
+          <tr key={label} className={`${ROW} border-t-2 border-key-face py-2`}>
             <th scope="row" className="text-left text-sm font-normal text-ink-subtle">
               {label}
             </th>
-            <td className="text-right font-mono text-[15px] font-bold text-ink tabular-nums">
-              {own}
-            </td>
-            <td className="text-right font-mono text-[15px] font-bold text-ink-muted tabular-nums">
-              {opponent}
-            </td>
+            {values.map((value, side) => (
+              <td
+                key={side}
+                className={cn(
+                  "text-right font-mono text-[15px] font-bold tabular-nums",
+                  standingTones[standings[side] ?? "level"],
+                )}
+              >
+                {value}
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>

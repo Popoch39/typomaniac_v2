@@ -1,4 +1,4 @@
-import { OpponentCaret } from "../../../shared/components/OpponentCaret.tsx";
+import { OpponentCaretAnchor } from "../../../shared/components/OpponentCaretAnchor.tsx";
 import { useLetter } from "../hooks/useLetter.ts";
 import type { LetterState } from "../words/judgeLetter.ts";
 import { CaretAnchor } from "./CaretAnchor.tsx";
@@ -22,7 +22,7 @@ export function Letter({ wordIndex, letterIndex }: LetterProps) {
   return (
     <>
       {hasCaretBefore && <CaretAnchor />}
-      <OpponentCaret wordIndex={wordIndex} letterIndex={letterIndex} />
+      <OpponentCaretAnchor wordIndex={wordIndex} letterIndex={letterIndex} />
       <span className={LETTER_CLASS[state]}>{char}</span>
     </>
   );

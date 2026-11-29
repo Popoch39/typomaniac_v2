@@ -1,4 +1,4 @@
-import { OpponentCaret } from "../../../shared/components/OpponentCaret.tsx";
+import { OpponentCaretAnchor } from "../../../shared/components/OpponentCaretAnchor.tsx";
 import { useWord } from "../hooks/useWord.ts";
 import { CaretAnchor } from "./CaretAnchor.tsx";
 import { Letter } from "./Letter.tsx";
@@ -18,7 +18,7 @@ export function Word({ index }: WordProps) {
       ))}
       {/* Keyed by its place: extra letters push the anchor along without remounting it, and the caret follows mounts. */}
       {hasCaretAtEnd && <CaretAnchor key={letterCount} />}
-      <OpponentCaret wordIndex={index} letterIndex={letterCount} />
+      <OpponentCaretAnchor wordIndex={index} letterIndex={letterCount} />
       {mistakeRuns.map((run) => (
         <WrongWordWave key={run.start} run={run} />
       ))}

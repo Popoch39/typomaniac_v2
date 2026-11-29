@@ -1,3 +1,6 @@
+import { followOpponentCaret } from "../../../shared/lib/followOpponentCaret.ts";
+import { moveCaret } from "../../../shared/lib/moveCaret.ts";
+
 function placeCaret(anchor: HTMLElement | null, glides: boolean) {
   const word = anchor?.parentElement;
   const wordList = word?.parentElement;
@@ -7,18 +10,9 @@ function placeCaret(anchor: HTMLElement | null, glides: boolean) {
   wordList.scrollTop = Math.max(0, word.offsetTop - word.offsetHeight);
   const viewport = wordList.getBoundingClientRect();
   const target = anchor.getBoundingClientRect();
-  const translate = `${target.left - viewport.left}px ${target.top - viewport.top}px`;
-  // A caret not placed yet appears in place rather than gliding in from the corner.
-  if (glides && caret.style.translate !== "") {
-    caret.dataset.animated = "";
-    caret.style.translate = translate;
-    return;
-  }
-  delete caret.dataset.animated;
-  caret.style.translate = translate;
-  // Read to commit the place before any glide is switched on: StrictMode calls the anchor's ref twice
-  // in one task, and the browser would otherwise see a single change, from no place at all, and animate it.
-  void getComputedStyle(caret).translate;
+  moveCaret(caret, `${target.left - viewport.left}px ${target.top - viewport.top}px`, glides);
+  // Extra letters can wrap a word onto the next line and move the words after it, the Opponent's anchor with them.
+  followOpponentCaret(wordList.querySelector<HTMLElement>("[data-opponent-caret-anchor]"));
 }
 
 /**

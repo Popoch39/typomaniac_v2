@@ -1,26 +1,30 @@
 import { PlayerAvatar } from "./PlayerAvatar.tsx";
-import { useOpponentCaret } from "../hooks/useOpponentCaret.ts";
+import { useCaretOpponent } from "../hooks/useCaretOpponent.ts";
 import { caretClassName } from "../lib/caretClassName.ts";
 
-type OpponentCaretProps = {
-  wordIndex: number;
-  letterIndex: number;
-};
-
-export function OpponentCaret({ wordIndex, letterIndex }: OpponentCaretProps) {
-  const opponent = useOpponentCaret(wordIndex, letterIndex);
+/**
+ * One caret for the Opponent over the whole word list, moved like the Participant's own so it glides between
+ * letters instead of jumping. Placed at its line's top: the caret inside sits in that line box as its anchor
+ * sits in the word, so the two line up whatever the font's metrics.
+ */
+export function OpponentCaret() {
+  const opponent = useCaretOpponent();
   if (opponent === null) return null;
 
   return (
-    // Drawn like the Participant's own caret, but left unpositioned so that the Avatar is placed against the word.
-    <span className={`${caretClassName} bg-opponent`}>
-      {/* Pinned to the word's top, which is the line's top, rather than hung above the caret: how far the caret
-          sits below the line's top depends on the font's metrics, and an Avatar reaching above the line is cut
-          off by the word list on the first line. No `left`, so it stays where the caret is; centred on it. */}
-      <PlayerAvatar
-        player={{ nickname: opponent.name, avatarUrl: opponent.avatarUrl }}
-        className="absolute top-0 -ml-[7px] size-4 rounded-full text-[8px] [--keycap-border:1px] [--keycap-depth:1px]"
-      />
+    <span
+      data-opponent-caret
+      aria-hidden="true"
+      className="pointer-events-none absolute top-0 left-0 transition-none duration-100 ease-out will-change-transform motion-safe:data-animated:transition-[translate]"
+    >
+      <span className={`${caretClassName} bg-opponent`}>
+        {/* Pinned to the line's top rather than hung above the caret: an Avatar reaching above the line is cut
+            off by the word list on the first line. Centred on the caret. */}
+        <PlayerAvatar
+          player={{ nickname: opponent.name, avatarUrl: opponent.avatarUrl }}
+          className="absolute top-0 left-0 -ml-[7px] size-4 rounded-full text-[8px] [--keycap-border:1px] [--keycap-depth:1px]"
+        />
+      </span>
     </span>
   );
 }

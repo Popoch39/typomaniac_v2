@@ -1,3 +1,4 @@
+import { OpponentCaret } from "../../../shared/components/OpponentCaret.tsx";
 import { cn } from "../../../shared/lib/utils.ts";
 import { useCaretOnResize } from "../hooks/useCaretOnResize.ts";
 import { useWordCount } from "../hooks/useWordCount.ts";
@@ -30,6 +31,8 @@ export function WordList({ size }: WordListProps) {
         {Array.from({ length: wordCount }, (_, index) => (
           <Word key={index} index={index} />
         ))}
+        {/* In the list rather than beside it, so that it scrolls with the words and is clipped like them. */}
+        <OpponentCaret />
       </div>
       <Caret />
     </div>
