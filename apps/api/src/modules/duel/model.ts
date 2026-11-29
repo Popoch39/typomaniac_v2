@@ -130,6 +130,9 @@ const rankedEnd = t.Object({
   placement: t.Object({ played: t.Integer(), total: t.Integer() }),
 });
 
+// Left out for a measure the Player did not beat.
+const beatenPersonalBest = t.Optional(t.Object({ previous: t.Number(), current: t.Number() }));
+
 export const IdSocket = {
   Params: duelParams,
   Body: t.Union([
@@ -175,6 +178,11 @@ export const IdSocket = {
         outcomes: pair(outcome),
         rounds: list(t.Object(finishedRound)),
         ranked: t.Nullable(pair(rankedEnd)),
+        personalBests: t.Object({
+          wpm: beatenPersonalBest,
+          points: beatenPersonalBest,
+          accuracy: beatenPersonalBest,
+        }),
       }),
     ]),
     404: notFound,

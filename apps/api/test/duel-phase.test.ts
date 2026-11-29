@@ -38,7 +38,13 @@ const duelIn = (
 
 test("a Duel that expired or was finalised is forgotten", () => {
   expect(nextStep(null, NOW, COUNTDOWN_MS)).toEqual({ kind: "forget" });
-  const end = { type: "end", outcomes: ["win", "loss"], ranked: null, rounds: [] } as const;
+  const end = {
+    type: "end",
+    outcomes: ["win", "loss"],
+    ranked: null,
+    rounds: [],
+    personalBests: [{}, {}],
+  } as const;
   const finalised = duelIn(
     { kind: "ended", startAt: NOW - 40_000, end: END },
     {

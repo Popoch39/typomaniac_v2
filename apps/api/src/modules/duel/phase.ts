@@ -1,5 +1,5 @@
 import { DUEL_GAME_CONFIG, END_GRACE_MS, type FinishedRound, type Seat } from "@repo/duel-engine";
-import type { Duel, DuelEnd } from "./service.ts";
+import type { Duel, RecordedEnd } from "./service.ts";
 
 const SEATS: readonly Seat[] = [0, 1];
 
@@ -39,7 +39,7 @@ export type DuelPhase =
   | { readonly kind: "playing" }
   /** Its Rounds have decided it, its finalisation has not recorded its end yet. */
   | { readonly kind: "decided" }
-  | { readonly kind: "finalised"; readonly end: DuelEnd };
+  | { readonly kind: "finalised"; readonly end: RecordedEnd };
 
 /** The phase of a Round from the fields of its hash. */
 export const decodeRoundPhase = (fields: Record<string, string>): RoundPhase => {
@@ -68,7 +68,7 @@ export const decodeRoundPhase = (fields: Record<string, string>): RoundPhase => 
 /** The phase of a Duel from the fields of its hash and the phase of its current Round. */
 export const decodeDuelPhase = (fields: Record<string, string>, round: RoundPhase): DuelPhase => {
   if (fields.end !== undefined)
-    return { kind: "finalised", end: JSON.parse(fields.end) as DuelEnd };
+    return { kind: "finalised", end: JSON.parse(fields.end) as RecordedEnd };
   if (fields.decided === "1") return { kind: "decided" };
   return round.kind === "awaitingStart" ? { kind: "open" } : { kind: "playing" };
 };

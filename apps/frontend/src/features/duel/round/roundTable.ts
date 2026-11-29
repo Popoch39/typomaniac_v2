@@ -20,7 +20,7 @@ export type TableSide = {
 
 export const whole = (value: number) => Math.round(value);
 const hundredths = (value: number) => Math.round(value * 100) / 100;
-const percent = (value: number) => `${value}%`;
+export const percent = (value: number) => `${value}%`;
 
 // Compared once rounded as shown, so that two values that read the same are never told apart.
 export function row(

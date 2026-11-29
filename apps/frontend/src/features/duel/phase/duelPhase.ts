@@ -1,4 +1,5 @@
 import {
+  type BeatenPersonalBests,
   DUEL_GAME_CONFIG,
   type FinishedRound,
   opponentSeat,
@@ -14,11 +15,12 @@ import type { SocketLink } from "../../../shared/link/socketLink.ts";
 
 /**
  * The Outcomes of the Duel and, for a ranked Duel, what it did to each Player's Standing, both
- * indexed by seat.
+ * indexed by seat; and the Personal bests the Participant beat, theirs alone.
  */
 export type DuelEnd = {
   readonly outcomes: RoundOutcomes;
   readonly ranked: readonly [RankedEnd, RankedEnd] | null;
+  readonly personalBests: BeatenPersonalBests;
 };
 
 /** A phase of a seated Participant whose Duel is still under way. */
@@ -320,11 +322,11 @@ function receive(duel: Duel, message: ServerMessage): Transition {
       };
     }
     case "end": {
-      const { outcomes, ranked } = message;
+      const { outcomes, ranked, personalBests } = message;
       return {
         duel: {
           ...duel,
-          lifecycle: { kind: "finished", end: { outcomes, ranked } },
+          lifecycle: { kind: "finished", end: { outcomes, ranked, personalBests } },
           rounds: message.rounds,
         },
         effects: [

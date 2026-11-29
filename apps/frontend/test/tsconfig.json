@@ -24,6 +24,7 @@
     "../src/features/duel/chart",
     "../src/features/duel/message",
     "../src/features/duel/phase",
+    "../src/features/duel/personal-best",
     "../src/features/duel/points",
     "../src/features/duel/rank",
     "../src/features/duel/report",

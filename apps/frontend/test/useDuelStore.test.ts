@@ -123,7 +123,13 @@ test("a Participant back mid-Round is no longer reconnecting once the Duel end c
   scripts.push(dropped, {
     messages: [
       midRound,
-      { type: "end", outcomes: ["win", "loss"], rounds: [firstRound], ranked: null },
+      {
+        type: "end",
+        outcomes: ["win", "loss"],
+        rounds: [firstRound],
+        ranked: null,
+        personalBests: {},
+      },
     ],
     closeWith: null,
   });
@@ -132,6 +138,26 @@ test("a Participant back mid-Round is no longer reconnecting once the Duel end c
   await until(({ phase }) => phase === "finished");
 
   expect(store.getState().isReconnecting).toBe(false);
+});
+
+test("the Personal bests the end of the Duel tells the Participant are kept with the rest of its end", async () => {
+  const personalBests = {
+    wpm: { previous: 98.4, current: 104.2 },
+    accuracy: { previous: 96.5, current: 98.75 },
+  };
+  scripts.push({
+    messages: [
+      midRound,
+      { type: "end", outcomes: ["win", "loss"], rounds: [firstRound], ranked: null, personalBests },
+    ],
+    closeWith: null,
+  });
+
+  store.getState().join("duel-personal-bests");
+  await until(({ phase }) => phase === "finished");
+
+  const { lifecycle } = store.getState();
+  expect(lifecycle.kind === "finished" ? lifecycle.end.personalBests : null).toEqual(personalBests);
 });
 
 test("a Participant back mid-Round is no longer reconnecting once the state comes, and stays frozen until the Game resumes", async () => {

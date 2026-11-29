@@ -253,6 +253,10 @@ _Avoid_: frame, border, RankFrame, emblem, badge (reserved for the Tier badge)
 How a Player's measures and Rank have moved over the Games and Duels they have played, ranked and Custom alike; Practice Games, of which nothing is kept, are not part of it. Anyone can see a Player's Progress.
 _Avoid_: stats, history (reserved for the WPM history of a Game), career, record
 
+**Personal best**:
+The highest value a Player has ever reached for one measure in a single Game of a Duel, ranked or Custom: one for WPM, one for Points, one for Accuracy. Only a strictly higher value beats it, so a Player's first Duel sets theirs without beating any. The Games of a Voided Duel do not count for the Player at fault. Practice Games and Guests have none.
+_Avoid_: record, PB, high score, peak (reserved for the Peak Tier)
+
 ### Matchmaking
 
 **Queue**:

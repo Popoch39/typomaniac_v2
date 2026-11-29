@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import type { UnwrapSchema } from "elysia";
 import { type Db, duel, duelGame, duelParticipant } from "../../db/client.ts";
+import { resultMeasure } from "../duel/service.ts";
 import { readPlayerIdByNickname } from "../player/service.ts";
 import type * as ProgressModel from "./model.ts";
 
@@ -11,12 +12,6 @@ const WINDOW_DUELS = 20;
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 type ProgressFilter = Required<UnwrapSchema<typeof ProgressModel.NicknameProgressGet.Query>>;
-
-// Read from the Result inside the database, so that its histories and key timings never leave it.
-// The driver saves a jsonb value as a JSON string holding the document: `#>> '{}'` unwraps it (and
-// leaves a document stored as such unchanged) before its measure is read.
-const measure = (name: "wpm" | "rawWpm" | "accuracy" | "consistency") =>
-  sql<number>`((${duelGame.result} #>> '{}')::jsonb ->> ${name})::float8`.mapWith(Number);
 
 /**
  * The Games of the Duels of the Player who chose this Nickname, whatever its case, that the window
@@ -68,10 +63,10 @@ const readGames = async (db: Db, playerId: string, filter: ProgressFilter) => {
     .select({
       endedAt: selectedDuels.endedAt,
       kind: selectedDuels.kind,
-      wpm: measure("wpm"),
-      rawWpm: measure("rawWpm"),
-      accuracy: measure("accuracy"),
-      consistency: measure("consistency"),
+      wpm: resultMeasure("wpm"),
+      rawWpm: resultMeasure("rawWpm"),
+      accuracy: resultMeasure("accuracy"),
+      consistency: resultMeasure("consistency"),
     })
     .from(selectedDuels)
     .innerJoin(

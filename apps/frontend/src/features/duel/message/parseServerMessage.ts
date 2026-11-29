@@ -1,4 +1,4 @@
-import type { ServerMessage } from "@repo/duel-engine";
+import { PERSONAL_BEST_MEASURES, type ServerMessage } from "@repo/duel-engine";
 import { isTierChoice } from "@repo/ranked-engine";
 
 /** Whether a value read from JSON has the expected shape. */
@@ -106,6 +106,10 @@ const isRankedEnd: Check = (value) =>
     placement: (placement) => hasFields(placement, { played: isNumber, total: isNumber }),
   });
 
+// Left out for a measure the Player did not beat.
+const isBeatenPersonalBest: Check = (value) =>
+  value === undefined || hasFields(value, { previous: isNumber, current: isNumber });
+
 // What each type of message must carry, as the server's schemas send it.
 const FIELDS: Record<ServerMessage["type"], Record<string, Check>> = {
   pong: { clientAt: isNumber, serverAt: isNumber },
@@ -135,6 +139,13 @@ const FIELDS: Record<ServerMessage["type"], Record<string, Check>> = {
     rounds: isListOf(isFinishedRound),
     // `null` for a Custom Duel, but never left out.
     ranked: (ranked) => ranked !== undefined && isNullOr(isPairOf(isRankedEnd))(ranked),
+    personalBests: (personalBests) =>
+      hasFields(
+        personalBests,
+        Object.fromEntries(
+          PERSONAL_BEST_MEASURES.map((measure) => [measure, isBeatenPersonalBest]),
+        ),
+      ),
   },
 };
 
