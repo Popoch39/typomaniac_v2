@@ -30,7 +30,7 @@ import {
   type GameStatus,
   getResult,
 } from "@repo/typing-engine";
-import { and, eq, lt, or, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import {
   type Db,
   type Transaction,
@@ -38,7 +38,9 @@ import {
   duelGame,
   duelParticipant,
   duelRound,
+  sanction,
   violation,
+  voidedDuel,
 } from "../../db/client.ts";
 import type { Redis } from "../../redis/client.ts";
 import {
@@ -865,10 +867,19 @@ const readBeatenPersonalBests = async (db: Db, duelId: string) => {
         and(eq(duelParticipant.duelId, duelGame.duelId), eq(duelParticipant.seat, duelGame.seat)),
       )
       .innerJoin(duel, eq(duel.id, duelGame.duelId))
+      // A Personal best set by cheating does not stand: the Games of a Duel voided under the
+      // Player's own Sanction leave it, and come back when the Sanction is revoked, which forgets the
+      // voiding. Their Opponent's Games in it keep counting.
+      .leftJoin(voidedDuel, eq(voidedDuel.duelId, duelGame.duelId))
+      .leftJoin(
+        sanction,
+        and(eq(sanction.id, voidedDuel.sanctionId), eq(sanction.playerId, playerId)),
+      )
       .where(
         and(
           eq(duelParticipant.playerId, playerId),
           or(eq(duel.id, duelId), lt(duel.endedAt, saved.endedAt)),
+          isNull(sanction.id),
         ),
       );
     return beatenPersonalBests(
