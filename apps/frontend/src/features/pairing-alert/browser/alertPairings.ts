@@ -1,10 +1,12 @@
 import { useQueueStore } from "../../queue/store/useQueueStore.ts";
 import { followPairings, type PairingAlertOutput } from "../alert/followPairings.ts";
+import { isNotificationOfferDue } from "../offer/isNotificationOfferDue.ts";
+import { useNotificationOfferStore } from "../store/useNotificationOfferStore.ts";
 import { usePairingAlertStore } from "../store/usePairingAlertStore.ts";
 import { playPairingChime, preparePairingChime } from "./pairingChime.ts";
 import {
-  askNotificationAccess,
   closePairingNotification,
+  readNotificationAccess,
   showPairingNotification,
 } from "./pairingNotification.ts";
 
@@ -22,7 +24,12 @@ function showTitle(title: string | null) {
 
 const browserOutput: PairingAlertOutput = {
   prepare: preparePairingChime,
-  askNotificationAccess: () => void askNotificationAccess(),
+  offerNotifications: () => {
+    const { notificationOfferDeclinedAt } = usePairingAlertStore.getState();
+    if (isNotificationOfferDue(readNotificationAccess(), notificationOfferDeclinedAt, Date.now()))
+      useNotificationOfferStore.getState().open();
+  },
+  withdrawNotificationOffer: () => useNotificationOfferStore.getState().close(),
   chime: playPairingChime,
   notify: showPairingNotification,
   dismiss: closePairingNotification,
